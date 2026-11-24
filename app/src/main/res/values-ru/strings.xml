@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ft_hangouts</string>
+    <string name="contacts">Контакты</string>
+    <string name="no_contacts">Контактов пока нет. Нажмите +, чтобы добавить.</string>
+    <string name="add_contact">Добавить контакт</string>
+    <string name="edit_contact">Изменить контакт</string>
+    <string name="edit">Изменить</string>
+    <string name="delete">Удалить</string>
+    <string name="delete_confirm">Удалить %1$s?</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="send">Отправить</string>
+    <string name="message">Сообщение</string>
+    <string name="messages">Сообщения</string>
+    <string name="first_name">Имя</string>
+    <string name="last_name">Фамилия</string>
+    <string name="phone">Телефон</string>
+    <string name="email">Эл. почта</string>
+    <string name="address">Адрес</string>
+    <string name="required_fields">Имя и телефон обязательны</string>
+    <string name="header_color">Цвет заголовка</string>
+    <string name="color_default">По умолчанию</string>
+    <string name="color_blue">Синий</string>
+    <string name="color_green">Зелёный</string>
+    <string name="color_red">Красный</string>
+    <string name="color_purple">Фиолетовый</string>
+    <string name="color_orange">Оранжевый</string>
+    <string name="color_teal">Бирюзовый</string>
+    <string name="type_message">Введите сообщение</string>
+    <string name="no_messages">Сообщений пока нет</string>
+    <string name="sms_permission_needed">Для отправки сообщений нужно разрешение на SMS</string>
+    <string name="sms_failed">Не удалось отправить сообщение</string>
+    <string name="last_background">Приложение было в фоне в %1$s</string>
+    <string name="me">Я</string>
+</resources>
