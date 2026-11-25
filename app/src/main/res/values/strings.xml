@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">ft_hangouts</string>
     <string name="contacts">Contacts</string>
-    <string name="no_contacts">No contacts yet. Tap + to add one.</string>
+    <string name="no_contacts">No contacts yet. Tap “Add contact” to create one.</string>
     <string name="add_contact">Add contact</string>
     <string name="edit_contact">Edit contact</string>
     <string name="edit">Edit</string>

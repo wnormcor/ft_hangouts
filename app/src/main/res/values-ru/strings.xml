@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">ft_hangouts</string>
     <string name="contacts">Контакты</string>
-    <string name="no_contacts">Контактов пока нет. Нажмите +, чтобы добавить.</string>
+    <string name="no_contacts">Контактов пока нет. Нажмите «Добавить контакт».</string>
     <string name="add_contact">Добавить контакт</string>
     <string name="edit_contact">Изменить контакт</string>
     <string name="edit">Изменить</string>
