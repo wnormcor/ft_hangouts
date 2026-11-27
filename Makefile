@@ -49,10 +49,10 @@ endif
 .DEFAULT_GOAL := help
 
 # это команды, а не файлы
-.PHONY: help env install check jdk sdk-tools packages build avd emulator run sms sent clean
+.PHONY: help env install check jdk sdk-tools packages build avd emulator run sms sent inbox show_sms clean
 
 help: ## Show help
-	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
+	@awk -F':.*## ' '/^[a-z_-]+:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
 
 # make не может изменить ваш терминал, поэтому печатает команды, а выполняет их ваш shell.
 # eval выполняет весь вывод: здесь только export и unset, все строки с @,
@@ -118,7 +118,7 @@ sdk-tools:  ##  > Install sdkmanager (android tools)
 # packages => нужны jdk и sdk-tools => запускает sdkmanager, которому нужна Java
 packages:  ##  > Install SDK packages (packages & phone image)
 	@echo
-	@echo '== [4/6] SDK packages: install if any is missing, answer y to the licenses / Ставим пакеты, если чего-то нет; на лицензии отвечайте y'
+	@echo '== [4/6] SDK packages: install if any is missing, answer y to the licenses [Ставим пакеты, если чего-то нет -> на лицензии y]'
 	@echo
 	test -f "$$ANDROID_HOME/platform-tools/adb" \
 	  -a -f "$$ANDROID_HOME/platforms/android-36/android.jar" \
@@ -135,9 +135,9 @@ packages:  ##  > Install SDK packages (packages & phone image)
 
 # avd => нужны packages (нужен образ телефона)
 # настройки как в install_env; hw.keyboard=yes: можно печатать с клавиатуры компьютера
-avd:  ##  > Create the virtual phone / создать виртуальный телефон ft34
+avd:  ##  > Create the virtual phone [создать виртуальный телефон ft34]
 	@echo
-	@echo '== [5/6] Virtual phone ft34 (Android 14, no Google services): create if missing / Создаём ft34, если нет'
+	@echo '== [5/6] Virtual phone ft34 (Android 14, no Google services): create if missing [Создаем ft34, если нет]'
 	@echo
 	test -f "$$ANDROID_AVD_HOME/ft34.avd/config.ini" || ( \
 	  mkdir -p "$$ANDROID_AVD_HOME" && \
@@ -155,7 +155,7 @@ avd:  ##  > Create the virtual phone / создать виртуальный т�
 # Gradle -> скачивает всё нужное заранее
 build:  ##  > Build the debug APK
 	@echo
-	@echo '== [6/6] Build / Собираем приложение'
+	@echo '== [6/6] Build [Собираем приложение]'
 	@echo
 	./gradlew assembleDebug
 	@echo
@@ -221,9 +221,24 @@ sms:  ## Send a test SMS [отправить тестовую SMS]: make sms NUM
 # только эмулятор (-e) => на настоящем телефоне это показало бы личную переписку
 sent:  ## Show sent SMS [отправленные SMS]
 	@echo
-	@echo '== SMS sent by the emulator, newest first [SMS отправленные устройством]'
+	@echo '== SMS sent by the emulator [SMS отправленные устройством]'
 	@echo
 	adb -e shell 'content query --uri content://sms/sent --projection address:body'
+	@echo
+
+# входящие из системного хранилища телефона: все, не только от сохранённых контактов
+inbox:  ## Show received SMS [входящие SMS]
+	@echo
+	@echo '== SMS received by the emulator [SMS полученные устройством]'
+	@echo
+	adb -e shell 'content query --uri content://sms/inbox --projection address:body'
+	@echo
+
+show_sms:  ## Show all SMS [все SMS: входящие и отправленные]
+	@echo
+	@echo '== All SMS: type: 1=received, 2=sent, 3=draft [type: 1=входящее, 2=отправленное, 3=черновик]'
+	@echo
+	adb -e shell 'content query --uri content://sms --projection address:body:type'
 	@echo
 
 # только эмулятор (-e); run-as открывает данные приложения только в debug-версии
