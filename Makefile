@@ -1,54 +1,246 @@
-# ft_hangouts: установка, эмулятор, сборка и запуск. Список команд: make help
+# ft_hangouts, только Linux, без root. Список команд: make help
 #
-# Linux (без root): всё скачивается в $(GOINFRE), по умолчанию ~/goinfre
-# macOS: используются Android SDK и Java из установленной Android Studio
+# make печатает каждую команду перед запуском => руками:
+# 	один раз в терминале:
+# 			eval "$(make env)"
+# 	или:	source <(make env))
 
-# --- виртуальный телефон, тот же, что на Mac (можно изменить: make emulator API=...)
-export API       ?= 37.0
-export IMAGE_TAG ?= google_apis_playstore
-export DEVICE    ?= medium_phone
-export AVD       ?= ft42
+# выполняем в bash
+SHELL               := /bin/bash
 
-# --- что нужно для сборки (совпадает с app/build.gradle.kts)
-export COMPILE_API ?= 36
-export BUILD_TOOLS ?= 35.0.0
+# 	-u				обращение к незаданной переменной - ошибка
+# 	-o pipefail		a | b - неудачная, если хоть что-то упало
+# 	-с				выполни команду из переданной строки
+.SHELLFLAGS         := -u -o pipefail -c
 
-ifeq ($(shell uname -s),Darwin)
-  export ANDROID_HOME ?= $(HOME)/Library/Android/sdk
-  export JAVA_HOME    ?= /Applications/Android Studio.app/Contents/jbr/Contents/Home
-else
-  export GOINFRE            ?= $(HOME)/goinfre
-  export ANDROID_HOME       := $(GOINFRE)/android-sdk
-  export ANDROID_USER_HOME  := $(GOINFRE)/android-user
-  export ANDROID_AVD_HOME   := $(GOINFRE)/android-user/avd
-  export GRADLE_USER_HOME   := $(GOINFRE)/gradle
-  # локальный JDK, если make install его скачал
-  ifneq ($(wildcard $(GOINFRE)/jdk/bin/javac),)
-    export JAVA_HOME := $(GOINFRE)/jdk
-  endif
+# Linux или Darwin (macOS)
+OS_NAME := $(shell uname -s)
+
+# Переменные окружения (взял прямые пути) => передаем каждой команде, только на Linux
+# (комментарии только отдельной строкой: пробелы перед # попали бы в значение)
+ifeq ($(OS_NAME),Linux)
+
+# JDK 17                       Java 17 для Gradle и инструментов Android
+export JAVA_HOME                := /home/wnormcor/goinfre/jdk
+
+# Android SDK                   adb, эмулятор, образ телефона
+export ANDROID_HOME             := /home/wnormcor/goinfre/Android/Sdk
+
+# Android (ключи и настройки)   чтобы не занимать home
+export ANDROID_USER_HOME        := /home/wnormcor/goinfre/android-user
+
+# AVD                           виртуальные телефоны
+export ANDROID_AVD_HOME         := /home/wnormcor/goinfre/android-user/avd
+
+# GRADLE                        сам Gradle и библиотеки
+export GRADLE_USER_HOME         := /home/wnormcor/goinfre/gradle
+
+# старая переменная => значение конфликтует с ANDROID_HOME
+unexport ANDROID_SDK_ROOT
+
+# TOOLS_PATH                    чтобы работали java, sdkmanager, avdmanager, adb, emulator
+TOOLS_PATH                      := /home/wnormcor/goinfre/jdk/bin:/home/wnormcor/goinfre/Android/Sdk/cmdline-tools/latest/bin:/home/wnormcor/goinfre/Android/Sdk/platform-tools:/home/wnormcor/goinfre/Android/Sdk/emulator
+export PATH := $(TOOLS_PATH):$(PATH)
+
+# на macOS берутся переменные терминала (~/.zshrc)
 endif
 
+# выводим по умолчанию
 .DEFAULT_GOAL := help
-.PHONY: help install build emulator run sms clean
 
-help:  ## Show this list
+# это команды, а не файлы
+.PHONY: help env install check jdk sdk-tools packages build avd emulator run sms sent clean
+
+help: ## Show help
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
 
-install:  ## Download what is missing (EMULATOR=0: build tools only)
-	@bash scripts/install.sh
+# make не может изменить ваш терминал, поэтому печатает команды, а выполняет их ваш shell.
+# eval выполняет весь вывод: здесь только export и unset, все строки с @,
+# а подсказка идёт в stderr и в eval не попадает
+env:  ## Set variables for shell => eval "$(make env)"
+    # в stderr:
+	@echo >&2
+	@echo '== To set in this terminal => eval "$$(make env)"' >&2
+	@echo >&2
+ifeq ($(OS_NAME),Linux)
+	@echo 'export JAVA_HOME=$(JAVA_HOME)'
+	@echo 'export ANDROID_HOME=$(ANDROID_HOME)'
+	@echo 'export ANDROID_USER_HOME=$(ANDROID_USER_HOME)'
+	@echo 'export ANDROID_AVD_HOME=$(ANDROID_AVD_HOME)'
+	@echo 'export GRADLE_USER_HOME=$(GRADLE_USER_HOME)'
+	@echo 'unset ANDROID_SDK_ROOT'
+	@echo 'export PATH="$(TOOLS_PATH):$$PATH"'
+	@echo
+else
+    # в stderr:
+	@echo 'macOS: variables of this terminal are used, nothing to set' >&2
+endif
+    # в stderr:
+	@echo >&2
 
-build:  ## Build the debug APK
+# build в конце: Gradle и библиотеки скачиваются заранее, а не на защите
+install: check jdk sdk-tools packages avd build  ## Download missing and build (check => jdk => sdk => packages => avd => build):
+
+check:  ##  > Check tools and KVM
+	@echo
+	@echo '== [1/6] Check required programs / KVM'
+	@echo
+	@type curl unzip tar sha256sum setsid
+	@echo
+	@test -r /dev/kvm -a -w /dev/kvm && echo 'OK: KVM' || echo 'WARNING: /dev/kvm is not usable (эмулятор не запустится)'
+	@echo
+
+# jdk => нужны curl и tar
+jdk:  ##  > Install JDK 17
+	@echo
+	@echo '== [2/6] JDK 17: download if javac does not work'
+	@echo
+	@"$$JAVA_HOME/bin/javac" -version || ( \
+	  mkdir -p "$$JAVA_HOME" && \
+	  curl -fL --retry 3 https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse \
+	    | tar -xz -C "$$JAVA_HOME" --strip-components=1 \
+	)
+	@echo
+
+# sdk-tools => нужны curl, sha256sum и unzip
+sdk-tools:  ##  > Install sdkmanager (android tools)
+	@echo
+	@echo '== [3/6] Android command-line tools 20.0: download if missing => sdkmanager и avdmanager'
+	@echo
+	@test -x "$$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" || ( \
+	  mkdir -p "$$ANDROID_HOME/cmdline-tools" && cd "$$ANDROID_HOME/cmdline-tools" && \
+	  rm -rf latest cmdline-tools && \
+	  curl -fL --retry 3 -o clt.zip https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip && \
+	  echo '04453066b540409d975c676d781da1477479dde3761310f1a7eb92a1dfb15af7  clt.zip' | sha256sum -c && \
+	  unzip -q clt.zip && mv cmdline-tools latest && rm clt.zip )
+	@echo
+
+# packages => нужны jdk и sdk-tools => запускает sdkmanager, которому нужна Java
+packages:  ##  > Install SDK packages (packages & phone image)
+	@echo
+	@echo '== [4/6] SDK packages: install if any is missing, answer y to the licenses / Ставим пакеты, если чего-то нет; на лицензии отвечайте y'
+	@echo
+	test -f "$$ANDROID_HOME/platform-tools/adb" \
+	  -a -f "$$ANDROID_HOME/platforms/android-36/android.jar" \
+	  -a -f "$$ANDROID_HOME/build-tools/35.0.0/aapt" \
+	  -a -f "$$ANDROID_HOME/emulator/emulator" \
+	  -a -f "$$ANDROID_HOME/system-images/android-34/default/x86_64/system.img" \
+	  || ( sdkmanager --licenses && sdkmanager \
+	    "platform-tools" \
+	    "platforms;android-36" \
+	    "build-tools;35.0.0" \
+	    "emulator" \
+	    "system-images;android-34;default;x86_64" )
+	@echo
+
+# avd => нужны packages (нужен образ телефона)
+# настройки как в install_env; hw.keyboard=yes: можно печатать с клавиатуры компьютера
+avd:  ##  > Create the virtual phone / создать виртуальный телефон ft34
+	@echo
+	@echo '== [5/6] Virtual phone ft34 (Android 14, no Google services): create if missing / Создаём ft34, если нет'
+	@echo
+	test -f "$$ANDROID_AVD_HOME/ft34.avd/config.ini" || ( \
+	  mkdir -p "$$ANDROID_AVD_HOME" && \
+	  echo no | avdmanager create avd --force --name ft34 --device medium_phone \
+	    --package "system-images;android-34;default;x86_64" && \
+	  sed -i -E '/^(hw\.keyboard|hw\.ramSize|hw\.cpu\.ncore|vm\.heapSize|hw\.lcd\.width|hw\.lcd\.height|hw\.lcd\.density|disk\.dataPartition\.size|hw\.gpu\.enabled|hw\.gpu\.mode|hw\.initialOrientation) *=/d' \
+	    "$$ANDROID_AVD_HOME/ft34.avd/config.ini" && \
+	  printf '%s\n' hw.keyboard=yes hw.ramSize=2048 hw.cpu.ncore=4 vm.heapSize=256 \
+	    hw.lcd.width=1080 hw.lcd.height=2400 hw.lcd.density=420 disk.dataPartition.size=6G \
+	    hw.gpu.enabled=yes hw.gpu.mode=auto hw.initialOrientation=portrait \
+	    >> "$$ANDROID_AVD_HOME/ft34.avd/config.ini" )
+	@echo
+
+# build	=> нужны jdk и packages
+# Gradle -> скачивает всё нужное заранее
+build:  ##  > Build the debug APK
+	@echo
+	@echo '== [6/6] Build / Собираем приложение'
+	@echo
 	./gradlew assembleDebug
+	@echo
 	@echo 'APK: app/build/outputs/apk/debug/app-debug.apk'
+	@echo
 
-emulator:  ## Create the virtual phone if needed, start it and wait
-	@bash scripts/device.sh emulator
+# запуск эмулятора на мак:
+# 
+# Эмулятор работает в фоне и не закрывается вместе с терминалом:
+# 		nohup ~/Library/Android/sdk/emulator/emulator -avd ft34 > /tmp/emulator.log 2>&1 &
+# 
+# Без фона, с журналом прямо в терминале (Ctrl+C остановит эмулятор):
+# 		~/Library/Android/sdk/emulator/emulator -avd ft34
+# 
+# Выключить:
+# 		~/Library/Android/sdk/platform-tools/adb -e emu kill
 
-run:  ## Install and open the app (connected phone, otherwise emulator)
-	@bash scripts/device.sh run
+# setsid: эмулятор не закроется от Ctrl+C и закрытия терминала
+emulator: avd  ## Start the virtual phone and wait [запустить телефон и дождаться загрузки]
+	@echo
+	@echo '== Start the emulator if none is running, log: /home/wnormcor/goinfre/emulator.log'
+	@echo
+	adb devices | grep '^emulator-' || { setsid nohup emulator -avd ft34 > /home/wnormcor/goinfre/emulator.log 2>&1 & }
+	@echo
+	@echo '== Wait for Android to boot, up to 5 minutes [Ждем загрузки Android, до 5 минут]'
+	@echo
+	timeout --foreground 300 adb -e wait-for-device shell 'while [ "$$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done' \
+	  || { tail -n 15 /home/wnormcor/goinfre/emulator.log; \
+	       echo 'Try software graphics [Попробуйте программную графику]: emulator -avd ft34 -gpu swiftshader_indirect'; false; }
+	@echo
+	@echo '== Show the on-screen keyboard too, enable auto-rotate'
+	@echo
+	adb -e shell settings put secure show_ime_with_hard_keyboard 1
+	adb -e shell settings put system accelerometer_rotation 1
+	@echo
+	@echo 'Emulator is ready'
+	@echo
 
-sms:  ## Send a test SMS to the emulator: make sms NUM=5551234 TEXT="hi"
-	@bash scripts/device.sh sms
+# всегда эмулятор, даже если подключён телефон: adb -e и ANDROID_SERIAL для Gradle
+# adb -e get-serialno -> имя эмулятора | installDebug -> без подписи не сможем поставить
+run: ## Install and open the app on the emulator [установить и открыть приложение на эмуляторе]
+	@echo
+	@echo '== Build and install on the emulator only'
+	@echo
+	ANDROID_SERIAL="$$(adb -e get-serialno)" ./gradlew installDebug
+	@echo
+	@echo '== Open the app'
+	@echo
+	adb -e shell am start -n com.wnormcor.fthangouts/.MainActivity
+	@echo
+
+# для sms => можно изменить: make sms NUM=5551234 TEXT="hi"
+NUM  ?= 5551234
+TEXT ?= Hello from make
+
+sms:  ## Send a test SMS / отправить тестовую SMS: make sms NUM=5551234 TEXT="hi"
+	@echo
+	@echo '== Send SMS to the emulator; the app keeps it only if a contact has this number'
+	@echo
+	adb -e emu sms send "$(NUM)" "$(TEXT)"
+	@echo
+
+# только эмулятор (-e) => на настоящем телефоне это показало бы личную переписку
+sent:  ## Show sent SMS [отправленные SMS]
+	@echo
+	@echo '== SMS sent by the emulator, newest first [SMS отправленные устройством]'
+	@echo
+	adb -e shell 'content query --uri content://sms/sent --projection address:body'
+	@echo
+
+# только эмулятор (-e); run-as открывает данные приложения только в debug-версии
+db:  ## Show the app database [показать базу данных приложения]
+	@echo
+	@echo '== Contacts [Контакты]'
+	@echo
+	adb -e shell "run-as com.wnormcor.fthangouts sqlite3 -header -column databases/fthangouts.db 'SELECT * FROM contacts'"
+	@echo
+	@echo '== Messages, incoming: received and sent [Сообщения: входящие и отправленные]'
+	@echo
+	adb -e shell "run-as com.wnormcor.fthangouts sqlite3 -header -column databases/fthangouts.db \"SELECT id, contact_id, incoming, datetime(time/1000, 'unixepoch', 'localtime') AS time, body FROM messages\""
+	@echo
 
 clean:  ## Remove build output
+	@echo
+	@echo '== Clean [Удалить результаты сборки]'
+	@echo
 	rm -rf build app/build .gradle .kotlin local.properties
+	@echo
