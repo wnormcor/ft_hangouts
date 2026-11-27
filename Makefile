@@ -211,7 +211,7 @@ run: ## Install and open the app on the emulator [установить и отк
 NUM  ?= 5551234
 TEXT ?= Hello from make
 
-sms:  ## Send a test SMS / отправить тестовую SMS: make sms NUM=5551234 TEXT="hi"
+sms:  ## Send a test SMS [отправить тестовую SMS]: make sms NUM=5551234 TEXT="hi"
 	@echo
 	@echo '== Send SMS to the emulator; the app keeps it only if a contact has this number'
 	@echo
