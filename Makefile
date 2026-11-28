@@ -153,7 +153,7 @@ else
 endif
 
 # avd => нужны packages (нужен образ телефона)
-# настройки как в install_env; hw.keyboard=yes: можно печатать с клавиатуры компьютера
+# настройки как в install_env; hw.keyboard=yes => можно печатать с клавиатуры компьютера
 avd:  ##  > Create the virtual phone [создать виртуальный телефон ft34]
 	@echo
 	@echo '== [6/7] Virtual phone ft34 (Android 14, no Google services): create if missing [Создаем ft34, если нет]'
@@ -170,28 +170,6 @@ avd:  ##  > Create the virtual phone [создать виртуальный те
 	    >> "$$ANDROID_AVD_HOME/ft34.avd/config.ini" )
 	@echo
 
-# телефон "из коробки": удаляет ft34 со всеми приложениями и данными и создаёт заново (цель avd)
-# ft34 общий с mobile_piscine/install_env: данные других проектов на нём тоже пропадут
-# только Linux: цель avd ставит образ x86_64, на Mac телефон удалился бы и не создался
-recreate:  ## Delete ft34 with all data and create it again [пересоздать телефон ft34 с нуля]
-ifeq ($(OS_NAME),Linux)
-	@echo
-	@echo '== Recreate ft34: all apps, contacts and SMS on it will be lost [Всё на телефоне ft34 пропадёт]'
-	@echo
-	@echo '== Stop ft34 if it is running [Выключаем ft34, если запущен]'
-	@echo
-	adb -e emu avd name | tr -d '\r' | grep -x ft34 && { adb -e emu kill; sleep 5; } || echo 'ft34 is not running [не запущен]'
-	@echo
-	@echo '== Delete ft34 [Удаляем]'
-	@echo
-	test ! -f "$$ANDROID_AVD_HOME/ft34.avd/config.ini" || avdmanager delete avd --name ft34
-	@$(MAKE) --no-print-directory avd
-	@echo 'Next [Дальше]: make emulator, then make run'
-	@echo
-else
-	@echo 'recreate works on Linux only, ft34 is not touched [только для Linux]'
-endif
-
 # build	=> нужны jdk и packages
 # Gradle -> скачивает всё нужное заранее
 build:  ##  > Build the debug APK
@@ -202,6 +180,28 @@ build:  ##  > Build the debug APK
 	@echo
 	@echo 'APK: app/build/outputs/apk/debug/app-debug.apk'
 	@echo
+
+# телефон из коробки: удаляем ft34 со всеми приложениями и данными и создаем заново (цель avd)
+# только Linux: цель avd ставит образ x86_64, на Mac телефон удалился бы и не создался
+recreate:  ## Delete ft34 with all data and create it again [пересоздать телефон ft34 с нуля]
+ifeq ($(OS_NAME),Linux)
+	@echo
+	@echo '== Recreate ft34: all apps, contacts and SMS on it will be lost [Все на телефоне ft34 пропадёт]'
+	@echo
+	@echo '== Stop ft34 if it is running [Выключаем ft34, если запущен]'
+	@echo
+	adb -e emu avd name | tr -d '\r' | grep -x ft34 && { adb -e emu kill; sleep 5; } || echo 'ft34 is not running [не запущен]'
+	@echo
+	@echo '== Delete ft34 [Удаляем]'
+	@echo
+	test ! -f "$$ANDROID_AVD_HOME/ft34.avd/config.ini" || avdmanager delete avd --name ft34
+	@$(MAKE) --no-print-directory avd
+	@echo
+	@echo 'Дальше: make emulator, then make run'
+	@echo
+else
+	@echo 'recreate works on Linux only, ft34 is not touched [только для Linux]'
+endif
 
 # запуск эмулятора на мак:
 # 
@@ -216,7 +216,7 @@ build:  ##  > Build the debug APK
 
 # setsid: эмулятор не закроется от Ctrl+C и закрытия терминала
 # LD_PRELOAD (только Linux): библиотека ipv6fix, чтобы в телефоне была SIM
-# -no-snapshot-load: полная загрузка, без восстановления сохранённого состояния
+# -no-snapshot-load: полная загрузка, без восстановления сохраненного состояния
 # уже запущенный эмулятор не перезапускается: сначала adb -e emu kill
 emulator: avd ipv6fix  ## Start the virtual phone and wait [запустить телефон и дождаться загрузки]
 	@echo
