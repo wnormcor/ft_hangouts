@@ -1,0 +1,493 @@
+FT_HANGOUTS: ЗАДАНИЕ
+====================
+
+для каждого пункта: текст задания на английском (EN), перевод (RU),
+что и как показываем, какие функции работают (КОД)
+
+номера в квадратных скобках совпадают с номерами в комментариях кода,
+дерево вызовов лежит в начале файла App.kt
+исходное задание: subject/subject.ft_hangouts.pdf
+пункты чек-листа разобраны в checklist.txt
+
+пути к коду:
+  KOTLIN = app/src/main/java/com/wnormcor/fthangouts/
+  RES    = app/src/main/res/
+
+команды для показа:
+  make install     скачиваем недостающее и собираем (делаем заранее)
+  make emulator    запускаем виртуальный телефон ft34 и ждём загрузки
+  make run         устанавливаем и открываем приложение
+
+
+-------------------------------------------------------------------------------
+0. ОБЛОЖКА
+-------------------------------------------------------------------------------
+
+EN: ft_hangouts
+    The Grand Ambassador
+    Summary: This project is designed to help you become familiar with mobile
+    development. You will be creating a contact management application
+    specifically for Android.
+    Version: 5
+
+RU: проект помогает познакомиться с мобильной разработкой: нужно создать
+    приложение для управления контактами именно под Android
+
+ЧТО ПОКАЗЫВАЕМ:
+  приложение для Android, имя пакета com.wnormcor.fthangouts
+
+
+-------------------------------------------------------------------------------
+I. ПРЕДИСЛОВИЕ
+-------------------------------------------------------------------------------
+
+EN: Foreword
+
+RU: предисловие: текст песни "The wizard gardener" группы Salut C'est Cool,
+    требований там нет, здесь текст не повторяем
+
+
+-------------------------------------------------------------------------------
+II. ВВЕДЕНИЕ
+-------------------------------------------------------------------------------
+
+EN: Introduction
+    In this project, you will design a mobile application that enables users
+    to create and manage contacts and send text messages.
+    The goal is to gain hands-on experience with how mobile applications work,
+    and more specifically, how the Android operating system interacts with
+    your application. You will use the Android SDK to develop your
+    application.
+    Here is an overview of the Android Activity Lifecycle:
+
+RU: введение
+    нужно разработать мобильное приложение, в котором создают контакты,
+    управляют контактами и отправляют текстовые сообщения
+    цель: на практике понять, как работают мобильные приложения и как система
+    Android взаимодействует с приложением, разработка ведётся на Android SDK
+    дальше в задании идёт схема жизненного цикла экрана (Activity)
+
+ЧТО И КАК ОБЪЯСНЯЕМ:
+  жизненный цикл экрана: система вызывает функции в таком порядке
+    onCreate    экран создаётся: разметка и обработчики нажатий
+    onStart     экран стал виден: подписываемся на новые сообщения
+    onResume    экран перед пользователем: обновляем данные и цвет
+    onPause     экран теряет управление: в приложении не используется
+    onStop      экран скрылся: отписываемся
+    onDestroy   экран уничтожается: удаляем лишнюю копию фото
+  при повороте экран уничтожается и создаётся заново, введённое сохраняется
+
+КОД:
+  [19] MainActivity.onCreate, [22] MainActivity.onStart,
+  [24] MainActivity.onResume, [40] MainActivity.onStop
+  [61] EditActivity.onSaveInstanceState и [63] EditActivity.onDestroy
+  [2] App.onActivityStarted и
+  [5] App.onActivityStopped следят за всеми экранами
+  [80] SmsReceiver.onReceive: система будит приложение при входящей SMS
+
+
+-------------------------------------------------------------------------------
+III. ЦЕЛИ
+-------------------------------------------------------------------------------
+
+EN: Objectives
+    You must complete several tasks to understand how an Android app
+    functions.
+    The goal is to create an app that allows users to create contacts (with at
+    least 5 fields), edit them, and delete them. Once a contact is saved,
+    users should be able to exchange text messages.
+
+RU: цели
+    несколько задач помогают понять, как устроено Android-приложение
+    нужно приложение, в котором контакты (не меньше 5 полей) создают,
+    изменяют и удаляют, а с сохранённым контактом обмениваются SMS
+
+КАК ВЫПОЛНЕНО:
+  5 полей: имя, фамилия, телефон, почта, адрес, дополнительно фото
+  подробности в разделе V
+
+EN: Contacts must be stored persistently using an SQLite database. Do not use
+    the system's shared contact table—create your own. A summary of each
+    contact should be displayed in a list on the app's homepage. Users should
+    be able to tap on each contact to view their details.
+
+RU: контакты хранятся постоянно в базе SQLite, общую таблицу контактов
+    системы использовать нельзя, нужна собственная
+    на главной странице список с краткими сведениями о каждом контакте,
+    по нажатию открываются подробности
+
+КАК ВЫПОЛНЕНО:
+  файл базы fthangouts.db, таблицы contacts и messages, показываем: make db
+  разрешения на общие контакты в AndroidManifest.xml нет
+
+КОД:
+  [26] Db.get, [89] Db.onConfigure, [90] Db.onCreate, [91] Db.onUpgrade
+  [92] Db.addStatusColumn и [93] Db.addPhotoColumn
+
+EN: Your app must support two different languages, one of them being the
+    default. Changing the system language should update the app's language
+    accordingly. When the app is sent to the background, the timestamp should
+    be saved and displayed in a Toast when the app returns to the foreground.
+    A menu should allow users to change the header color. The app icon must be
+    the 42's logo.
+
+RU: два языка, один выбран по умолчанию, язык приложения меняется вслед за
+    языком системы
+    при уходе в фон время сохраняется и после возврата показывается в Toast
+    цвет заголовка меняется через меню
+    значок приложения это логотип 42
+
+КАК ВЫПОЛНЕНО:
+  подробности по каждому требованию в разделе V
+
+
+-------------------------------------------------------------------------------
+IV. ОБЩИЕ УСЛОВИЯ
+-------------------------------------------------------------------------------
+
+EN: General Instructions
+    - This project will be evaluated by humans only.
+    - Feel free to use any language you like.
+    - No external libraries are allowed (including for UI design).
+    You are strongly advised to use Android Studio as your IDE. Note that
+    Google no longer supports the ADT plugin for Eclipse.
+
+RU: общие условия
+    - проект проверяют только люди
+    - язык программирования любой
+    - внешние библиотеки запрещены, в том числе для оформления
+    советуют среду Android Studio, плагин ADT для Eclipse больше не
+    поддерживается
+
+КАК ВЫПОЛНЕНО И ЧТО ПОКАЗЫВАЕМ:
+  язык Kotlin, только Android SDK: Activity, SQLiteOpenHelper, ListView,
+  BroadcastReceiver, тема Material
+  app/build.gradle.kts: блока dependencies нет
+  gradle.properties: android.useAndroidX=false
+  build.gradle.kts: только плагины сборки Android и Kotlin
+  версии: compileSdk 36, minSdk 31 (Android 12), targetSdk 34
+
+
+===============================================================================
+V. ОБЯЗАТЕЛЬНАЯ ЧАСТЬ
+===============================================================================
+
+EN: Mandatory part
+    You must implement the following features:
+
+RU: обязательная часть, нужно реализовать следующее
+
+
+-------------------------------------------------------------------------------
+V.1
+-------------------------------------------------------------------------------
+
+EN: Create a contact.
+RU: создание контакта
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  круглая кнопка "+", заполняем поля, нажимаем Save
+  имя и телефон обязательны
+
+КОД:
+  [52] EditActivity.onCreate читает поля
+  [54] Db.insert и [56] Db.values пишут строку в базу
+
+
+-------------------------------------------------------------------------------
+V.2
+-------------------------------------------------------------------------------
+
+EN: Edit a contact.
+RU: изменение контакта
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  карточка -> Edit, меняем поля, нажимаем Save
+
+КОД:
+  [47] DetailActivity.onCreateOptionsMenu добавляет пункты Edit и Delete
+  [48] DetailActivity.onOptionsItemSelected открывает экран изменения
+  [52] EditActivity.onCreate, [55] Db.update
+
+
+-------------------------------------------------------------------------------
+V.3
+-------------------------------------------------------------------------------
+
+EN: Delete a contact.
+RU: удаление контакта
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  карточка -> Delete, подтверждаем, контакт пропадает вместе с перепиской
+
+КОД:
+  [49] DetailActivity.confirmDelete и [50] Db.delete
+
+
+-------------------------------------------------------------------------------
+V.4
+-------------------------------------------------------------------------------
+
+EN: Homepage displaying a summary for each contact.
+RU: главная страница с краткими сведениями о каждом контакте
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  в списке аватар, имя и телефон, по нажатию открывается карточка
+
+КОД:
+  [25] MainActivity.reload, [27] Db.allContacts, [28] Db.toContact
+  [33] MainActivity.getView и [34] Photos.show рисуют строку
+  [45] DetailActivity.onResume и [46] Db.contact показывают карточку
+  RES/layout/activity_main.xml и item_contact.xml
+
+
+-------------------------------------------------------------------------------
+V.5
+-------------------------------------------------------------------------------
+
+EN: Send text messages to contacts.
+RU: отправка SMS контактам
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  карточка -> Message, набираем текст и отправляем: появляется Sent
+  make sent: сообщение есть среди отправленных телефоном
+  при неудаче (режим полёта) повторяем отправку нажатием на сообщение
+
+КОД:
+  [72] ChatActivity.send, [73] ChatActivity.hasSendPermission,
+  [74] Db.addMessage
+  [75] ChatActivity.transmit передаёт текст в SmsManager
+  [76] SmsSentReceiver.intents и [85] SmsSentReceiver.onReceive
+  [87] Db.markSent, [86] Db.markFailed, [88] Db.setStatus
+  [77] ChatActivity.confirmResend и [78] Db.restartSending
+
+
+-------------------------------------------------------------------------------
+V.6
+-------------------------------------------------------------------------------
+
+EN: Receive text messages from saved contacts.
+RU: приём SMS от сохранённых контактов
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  при контакте с номером 5551234: make sms NUM=5551234 TEXT="hello"
+  сообщение появляется в переписке, в том числе при свёрнутом приложении
+  номер контакта записываем так же, как приходит отправитель
+
+КОД:
+  [80] SmsReceiver.onReceive
+  [81] Db.findByPhone, [82] Db.samePhone, [83] Db.digitsOnly
+  [74] Db.addMessage, [84] Events.messagesChanged, [66] ChatActivity.reload
+  [65] ChatActivity.onStart и [79] ChatActivity.onStop включают и выключают
+  обновление экрана: [23] Events.listen и [41] Events.unlisten
+  [20] MainActivity.requestSmsPermissions, [29] MainActivity.canReceiveSms и
+  [21] MainActivity.onRequestPermissionsResult: разрешение на SMS
+  AndroidManifest.xml: получатель SmsReceiver и разрешение RECEIVE_SMS
+
+
+-------------------------------------------------------------------------------
+V.7
+-------------------------------------------------------------------------------
+
+EN: Display a conversation history showing sender and receiver.
+RU: история переписки с отправителем и получателем
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  входящие слева с именем контакта, исходящие справа с подписью Me,
+  в шапке имя собеседника, у каждого сообщения дата и время
+
+КОД:
+  [64] ChatActivity.onCreate, [67] Db.messages, [68] ChatActivity.getView
+  RES/layout/activity_chat.xml и item_message.xml
+
+
+-------------------------------------------------------------------------------
+V.8
+-------------------------------------------------------------------------------
+
+EN: Menu to change the header color.
+RU: меню смены цвета заголовка
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  меню из трёх точек -> Header color, выбираем цвет
+  выбор действует на всех экранах и сохраняется после перезапуска
+
+КОД:
+  [14] BaseActivity.onCreateOptionsMenu,
+  [15] BaseActivity.onOptionsItemSelected,
+  [16] BaseActivity.showColorDialog
+  [17] Prefs.setHeaderColor, [12] Prefs.headerColor
+  [11] BaseActivity.onCreate и [13] BaseActivity.onResume применяют тему
+  RES/values/themes.xml
+
+
+-------------------------------------------------------------------------------
+V.9
+-------------------------------------------------------------------------------
+
+EN: Support two different languages.
+RU: поддержка двух разных языков
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  английский (по умолчанию), русский, французский
+  make lang RU, make lang FR, make lang EN или настройки телефона
+  System -> Languages
+
+ФАЙЛЫ:
+  RES/values/strings.xml, values-ru/strings.xml, values-fr/strings.xml
+  отдельных функций нет, строки выбирает система
+
+
+-------------------------------------------------------------------------------
+V.10
+-------------------------------------------------------------------------------
+
+EN: Display a Toast with the time the app was last backgrounded.
+RU: показ Toast со временем последнего ухода приложения в фон
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  нажимаем Home, ждём, открываем приложение снова: появляется Toast
+  после поворота экрана Toast не появляется
+
+КОД:
+  [1] App.onCreate, [5] App.onActivityStopped, [2] App.onActivityStarted
+  [4] Prefs.setBackgroundTime, [3] Prefs.backgroundTime
+
+
+-------------------------------------------------------------------------------
+V.11
+-------------------------------------------------------------------------------
+
+EN: App supports both landscape and portrait modes.
+RU: работа в горизонтальной и вертикальной ориентации
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  поворачиваем эмулятор и проходим все экраны, набранный текст остаётся
+
+КОД И ФАЙЛЫ:
+  RES/layout/activity_detail.xml и activity_edit.xml: прокрутка ScrollView
+  [61] EditActivity.onSaveInstanceState и
+  [62] EditActivity.onRestoreInstanceState
+
+
+-------------------------------------------------------------------------------
+V.12
+-------------------------------------------------------------------------------
+
+EN: App icon must be the 42's logo.
+RU: значком приложения должен быть логотип 42
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  значок в списке приложений телефона
+
+ФАЙЛЫ:
+  RES/mipmap-anydpi-v26/ic_launcher.xml
+  RES/drawable/ic_launcher_foreground.xml и ic_launcher_background.xml
+  AndroidManifest.xml: android:icon
+
+
+===============================================================================
+VI. БОНУСНАЯ ЧАСТЬ
+===============================================================================
+
+EN: Bonus part
+    You can implement the following additional features:
+
+RU: бонусная часть, можно добавить следующие возможности
+
+
+-------------------------------------------------------------------------------
+VI.1  [bonus_1]
+-------------------------------------------------------------------------------
+
+EN: Add a profile picture to each contact.
+RU: фотография профиля у каждого контакта
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  карточка -> Edit -> Choose photo -> Save: фото видно в списке и карточке
+
+КОД:
+  [57] EditActivity.choosePhoto, [58] EditActivity.onActivityResult
+  [59] Photos.import, [34] Photos.show, [51] Photos.delete, [35] Photos.file
+  [60] EditActivity.replacePhoto, [53] EditActivity.showPhoto
+  [93] Db.addPhotoColumn
+
+
+-------------------------------------------------------------------------------
+VI.2  [bonus_2]
+-------------------------------------------------------------------------------
+
+EN: Automatically create a new contact if a message is received from an
+    unknown number, using the number as the name.
+RU: при сообщении с незнакомого номера автоматически создаётся контакт,
+    именем служит номер
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  make sms NUM=5557777 TEXT="hi" (номер, которого нет в списке)
+
+КОД:
+  [80] SmsReceiver.onReceive, [81] Db.findByPhone, [54] Db.insert
+  [25] MainActivity.reload сразу обновляет список
+
+
+-------------------------------------------------------------------------------
+VI.3  [bonus_3]
+-------------------------------------------------------------------------------
+
+EN: Improve the UI using clean Material Design principles.
+RU: оформление по принципам Material Design
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  карточки, круглые аватары, кнопка "+", пузыри сообщений, единый цвет,
+  без теней и без внешних библиотек
+
+КОД И ФАЙЛЫ:
+  RES/values/themes.xml, styles.xml, colors.xml, attrs.xml, RES/drawable/
+  [11] BaseActivity.onCreate, [34] Photos.show, [36] LetterDrawable.draw
+
+
+-------------------------------------------------------------------------------
+VI.4  [bonus_4]
+-------------------------------------------------------------------------------
+
+EN: Add functionality to call a contact directly from the app.
+RU: звонок контакту прямо из приложения
+
+ЧТО И КАК ПОКАЗЫВАЕМ:
+  карточка -> Call, разрешаем: начинается звонок
+
+КОД:
+  [42] DetailActivity.onCreate, [44] DetailActivity.onRequestPermissionsResult,
+  [43] DetailActivity.openPhone
+
+
+-------------------------------------------------------------------------------
+VI. УСЛОВИЕ ДЛЯ БОНУСОВ
+-------------------------------------------------------------------------------
+
+EN: The bonus part will only be evaluated if the mandatory part is Perfect.
+    "Perfect" means all mandatory features must be fully implemented and
+    functioning correctly. If any mandatory feature is missing or not working,
+    the bonus part will not be evaluated.
+
+RU: бонусы проверяют, только если обязательная часть выполнена идеально: всё
+    обязательное полностью реализовано и правильно работает, при любом
+    отсутствующем или неработающем пункте бонусы не проверяются
+
+
+-------------------------------------------------------------------------------
+VII. СДАЧА И ПРОВЕРКА
+-------------------------------------------------------------------------------
+
+EN: Submission and peer-evaluation
+    Submit your assignment in your Git repository as usual. Only the content
+    of the repository will be evaluated during the defense. Double-check
+    folder and file names to make sure they are correct.
+
+RU: сдача и взаимная проверка
+    работу сдают в репозиторий git, на защите проверяют только содержимое
+    репозитория, имена папок и файлов нужно перепроверить
+
+ЧТО ПОКАЗЫВАЕМ:
+  git status: всё закоммичено
+  git clone в пустую папку, затем make install, make emulator, make run
