@@ -1,41 +1,48 @@
-package com.wnormcor.fthangouts
+// файл SmsSentReceiver.kt: ответ модема на отправку SMS
+// получатель объявлен в AndroidManifest.xml, поэтому статус сохраняется и после закрытия переписки
 
-import android.app.Activity
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
+package com.wnormcor.fthangouts                                         // пакет приложения
 
-/**
- * Gets the modem's answer for every part of an outgoing SMS. It is declared in the manifest,
- * so the status is saved even if the chat has been closed in the meantime.
- */
-class SmsSentReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val messageId = intent.getLongExtra(EXTRA_MESSAGE_ID, 0L)
-        val db = Db.get(context)
-        if (resultCode != Activity.RESULT_OK) db.markFailed(messageId)
+import android.app.Activity                                             // здесь нужен только код успеха RESULT_OK
+import android.app.PendingIntent                                        // отложенное сообщение, которое система отправит позже
+import android.content.BroadcastReceiver                                // получатель системных сообщений
+import android.content.Context                                          // доступ к приложению
+import android.content.Intent                                           // сообщение с данными
+import android.net.Uri                                                  // адрес, по которому различаются сообщения
+
+// принимаем ответ по каждой части исходящей SMS
+class SmsSentReceiver : BroadcastReceiver() {                           // объект живёт только во время обработки
+    // [85] onReceive: модем сообщил результат отправки одной части
+    override fun onReceive(context: Context, intent: Intent) {          // получаем контекст и ответ
+        val messageId = intent.getLongExtra(EXTRA_MESSAGE_ID, 0L)       // номер сообщения в базе
+        val db = Db.get(context)                                        // [26] Db.get: открываем базу
+        if (resultCode != Activity.RESULT_OK) db.markFailed(messageId)  // [86] Db.markFailed: часть не ушла
+        // [87] Db.markSent: ушла последняя часть, значит ушло всё сообщение
         else if (intent.getBooleanExtra(EXTRA_LAST_PART, false)) db.markSent(messageId)
+        // [84] Events.messagesChanged: перерисовываем открытую переписку
         Events.messagesChanged(intent.getLongExtra(EXTRA_CONTACT_ID, 0L))
     }
 
-    companion object {
-        private const val EXTRA_MESSAGE_ID = "message_id"
-        private const val EXTRA_CONTACT_ID = "contact_id"
-        private const val EXTRA_LAST_PART = "last_part"
+    companion object {                                                  // общее для всех экземпляров
+        private const val EXTRA_MESSAGE_ID = "message_id"               // ключ номера сообщения
+        private const val EXTRA_CONTACT_ID = "contact_id"               // ключ номера контакта
+        private const val EXTRA_LAST_PART = "last_part"                 // ключ признака последней части
 
-        /** One PendingIntent per part; the unique data URI keeps them from replacing each other. */
+        // [76] intents: по одному отложенному сообщению на каждую часть SMS
+        // разные адреса data не дают сообщениям заменить друг друга, вызывается из [75] ChatActivity.transmit
         fun intents(context: Context, contactId: Long, messageId: Long, parts: Int) =
-            ArrayList((0 until parts).map { part ->
+            ArrayList((0 until parts).map { part ->                     // перебираем номера частей с нуля
+                // адресуем сообщение этому классу
                 val intent = Intent(context, SmsSentReceiver::class.java)
+                    // уникальный адрес части
                     .setData(Uri.parse("fthangouts://sent/$messageId/$part"))
-                    .putExtra(EXTRA_MESSAGE_ID, messageId)
-                    .putExtra(EXTRA_CONTACT_ID, contactId)
-                    .putExtra(EXTRA_LAST_PART, part == parts - 1)
-                // CANCEL_CURRENT: late answers to an earlier attempt must not change a retried message.
-                PendingIntent.getBroadcast(
+                    .putExtra(EXTRA_MESSAGE_ID, messageId)              // кладём номер сообщения
+                    .putExtra(EXTRA_CONTACT_ID, contactId)              // кладём номер контакта
+                    .putExtra(EXTRA_LAST_PART, part == parts - 1)       // отмечаем последнюю часть
+                // CANCEL_CURRENT: запоздавший ответ прошлой попытки не меняет повторную отправку
+                PendingIntent.getBroadcast(                             // заворачиваем в отложенное сообщение
                     context, 0, intent,
+                    // IMMUTABLE: содержимое менять нельзя, ONE_SHOT: срабатывает один раз
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_CANCEL_CURRENT
                 )
             })

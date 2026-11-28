@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл colors.xml: [bonus_3] цвета, общие для всех тем -->
 <resources>
+    <!-- фон экранов -->
     <color name="background">#FCFCFF</color>
+    <!-- основной текст -->
     <color name="text">#1C1B1F</color>
 </resources>

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл values-ru/strings.xml: тексты на русском, берутся при русском языке системы -->
 <resources>
+    <!-- название приложения -->
     <string name="app_name">ft_hangouts</string>
+    <!-- экран 1 и действия с контактом -->
     <string name="contacts">Контакты</string>
     <string name="no_contacts">Контактов пока нет. Нажмите «+», чтобы добавить.</string>
     <string name="add_contact">Добавить контакт</string>
@@ -10,15 +13,18 @@
     <string name="delete_confirm">Удалить %1$s?</string>
     <string name="cancel">Отмена</string>
     <string name="save">Сохранить</string>
+    <!-- переписка и карточка -->
     <string name="send">Отправить</string>
     <string name="message">Сообщение</string>
     <string name="messages">Сообщения</string>
+    <!-- названия полей контакта -->
     <string name="first_name">Имя</string>
     <string name="last_name">Фамилия</string>
     <string name="phone">Телефон</string>
     <string name="email">Эл. почта</string>
     <string name="address">Адрес</string>
     <string name="required_fields">Имя и телефон обязательны</string>
+    <!-- меню цвета заголовка -->
     <string name="header_color">Цвет заголовка</string>
     <string name="color_default">По умолчанию</string>
     <string name="color_blue">Синий</string>
@@ -27,19 +33,24 @@
     <string name="color_purple">Фиолетовый</string>
     <string name="color_orange">Оранжевый</string>
     <string name="color_teal">Бирюзовый</string>
+    <!-- переписка и разрешения -->
     <string name="type_message">Введите сообщение</string>
     <string name="no_messages">Сообщений пока нет</string>
     <string name="sms_permission_needed">Для отправки сообщений нужно разрешение на SMS</string>
     <string name="sms_failed">Не удалось отправить сообщение</string>
+    <!-- Toast со временем ухода в фон, на место %1$s подставляется время -->
     <string name="last_background">Приложение ушло в фон: %1$s</string>
+    <!-- подпись исходящих и состояния отправки -->
     <string name="me">Я</string>
     <string name="status_sending">Отправляется…</string>
     <string name="status_sent">Отправлено</string>
     <string name="status_failed">Не отправлено. Нажмите, чтобы повторить</string>
     <string name="no_receive_permission">Входящие сообщения не принимаются: нет разрешения на SMS. Нажмите, чтобы разрешить.</string>
     <string name="resend_confirm">Отправить еще раз на %1$s?</string>
+    <!-- [bonus_4] звонок -->
     <string name="call">Позвонить</string>
     <string name="call_failed">На этом устройстве нельзя позвонить</string>
+    <!-- [bonus_1] фото -->
     <string name="photo">Фото</string>
     <string name="choose_photo">Выбрать фото</string>
     <string name="remove_photo">Удалить фото</string>

@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    файл AndroidManifest.xml: паспорт приложения для системы
+    разрешения, экраны и получатели системных сообщений
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- отправка SMS -->
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- приём SMS -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- [bonus_4] звонок контакту -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- телефонный модуль не обязателен: приложение ставится и на устройство без телефонии -->
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <!-- класс App, иконка, название и тема, резервное копирование выключено -->
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -14,18 +23,24 @@
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
 
+        <!-- экран 1, список контактов: запускается по нажатию на значок -->
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- экран 2, карточка контакта -->
         <activity android:name=".DetailActivity" />
+        <!-- экран 3, создание и изменение, содержимое сжимается над клавиатурой -->
         <activity android:name=".EditActivity" android:windowSoftInputMode="adjustResize" />
+        <!-- экран 4, переписка, содержимое сжимается над клавиатурой -->
         <activity android:name=".ChatActivity" android:windowSoftInputMode="adjustResize" />
 
+        <!-- ответ модема на отправку, получатель доступен только приложению -->
         <receiver android:name=".SmsSentReceiver" android:exported="false" />
 
+        <!-- входящие SMS: сообщения принимаются только от системы (разрешение BROADCAST_SMS) -->
         <receiver
             android:name=".SmsReceiver"
             android:exported="true"

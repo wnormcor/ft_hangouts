@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл values/strings.xml: тексты на английском, язык по умолчанию -->
 <resources>
+    <!-- название приложения -->
     <string name="app_name">ft_hangouts</string>
+    <!-- экран 1 и действия с контактом -->
     <string name="contacts">Contacts</string>
     <string name="no_contacts">No contacts yet. Tap + to add one.</string>
     <string name="add_contact">Add contact</string>
@@ -10,15 +13,18 @@
     <string name="delete_confirm">Delete %1$s?</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
+    <!-- переписка и карточка -->
     <string name="send">Send</string>
     <string name="message">Message</string>
     <string name="messages">Messages</string>
+    <!-- названия полей контакта -->
     <string name="first_name">First name</string>
     <string name="last_name">Last name</string>
     <string name="phone">Phone</string>
     <string name="email">Email</string>
     <string name="address">Address</string>
     <string name="required_fields">First name and phone are required</string>
+    <!-- меню цвета заголовка -->
     <string name="header_color">Header color</string>
     <string name="color_default">Default</string>
     <string name="color_blue">Blue</string>
@@ -27,19 +33,24 @@
     <string name="color_purple">Purple</string>
     <string name="color_orange">Orange</string>
     <string name="color_teal">Teal</string>
+    <!-- переписка и разрешения -->
     <string name="type_message">Type a message</string>
     <string name="no_messages">No messages yet</string>
     <string name="sms_permission_needed">SMS permission is required to send messages</string>
     <string name="sms_failed">Could not send the message</string>
+    <!-- Toast со временем ухода в фон, на место %1$s подставляется время -->
     <string name="last_background">App went to the background: %1$s</string>
+    <!-- подпись исходящих и состояния отправки -->
     <string name="me">Me</string>
     <string name="status_sending">Sending…</string>
     <string name="status_sent">Sent</string>
     <string name="status_failed">Not sent. Tap to retry</string>
     <string name="no_receive_permission">Incoming messages are not received: SMS permission is missing. Tap to allow.</string>
     <string name="resend_confirm">Send again to %1$s?</string>
+    <!-- [bonus_4] звонок -->
     <string name="call">Call</string>
     <string name="call_failed">Cannot make a call on this device</string>
+    <!-- [bonus_1] фото -->
     <string name="photo">Photo</string>
     <string name="choose_photo">Choose photo</string>
     <string name="remove_photo">Remove photo</string>

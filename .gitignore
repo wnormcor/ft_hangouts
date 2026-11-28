@@ -1,7 +1,14 @@
+# файл .gitignore: что не попадает в git, это результаты сборки и личные настройки
+# служебная папка Gradle
 .gradle/
+# результаты сборки
 build/
+# путь к Android SDK на конкретном компьютере
 local.properties
+# настройки Android Studio
 .idea/
 *.iml
+# служебный файл macOS
 .DS_Store
+# служебная папка компилятора Kotlin
 .kotlin/

@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The 42 logo. Outline from https://commons.wikimedia.org/wiki/File:42_Logo.svg
-    The group scales it to 52x37 and centres it inside the adaptive icon safe zone
-    (a circle of diameter 66), so no launcher mask can cut it.
+    файл ic_launcher_foreground.xml: логотип 42 для значка приложения
+    контур из https://commons.wikimedia.org/wiki/File:42_Logo.svg
+    группа уменьшает рисунок до 52x37 и ставит по центру безопасной зоны
+    (круг диаметром 66), поэтому маска лаунчера ничего не обрезает
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <group android:scaleX="0.058" android:scaleY="0.058"
         android:translateX="26.16" android:translateY="38.72">
-        <!-- "4" -->
+        <!-- цифра 4 -->
         <path android:fillColor="#FFFFFF"
             android:pathData="M32,412.6 H362.1 V578 H526.8 V279.1 H197.3 L526.8,-51.1 H362.1 L32,279.1 Z" />
-        <!-- "2": top triangle, middle part, bottom triangle -->
+        <!-- цифра 2: верхний треугольник, средняя часть, нижний треугольник -->
         <path android:fillColor="#FFFFFF"
             android:pathData="M597.9,114.2 L762.7,-51.1 H597.9 Z" />
         <path android:fillColor="#FFFFFF"

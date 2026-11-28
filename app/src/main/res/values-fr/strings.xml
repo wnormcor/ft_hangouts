@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл values-fr/strings.xml: тексты на французском, берутся при французском языке системы -->
 <resources>
+    <!-- название приложения -->
     <string name="app_name">ft_hangouts</string>
+    <!-- экран 1 и действия с контактом -->
     <string name="contacts">Contacts</string>
     <string name="no_contacts">Aucun contact pour le moment. Touchez + pour en ajouter un.</string>
     <string name="add_contact">Ajouter un contact</string>
@@ -10,15 +13,18 @@
     <string name="delete_confirm">Supprimer %1$s ?</string>
     <string name="cancel">Annuler</string>
     <string name="save">Enregistrer</string>
+    <!-- переписка и карточка -->
     <string name="send">Envoyer</string>
     <string name="message">Message</string>
     <string name="messages">Messages</string>
+    <!-- названия полей контакта -->
     <string name="first_name">Prénom</string>
     <string name="last_name">Nom</string>
     <string name="phone">Téléphone</string>
     <string name="email">E-mail</string>
     <string name="address">Adresse</string>
     <string name="required_fields">Le prénom et le téléphone sont obligatoires</string>
+    <!-- меню цвета заголовка -->
     <string name="header_color">Couleur de l’en-tête</string>
     <string name="color_default">Par défaut</string>
     <string name="color_blue">Bleu</string>
@@ -27,19 +33,24 @@
     <string name="color_purple">Violet</string>
     <string name="color_orange">Orange</string>
     <string name="color_teal">Bleu sarcelle</string>
+    <!-- переписка и разрешения -->
     <string name="type_message">Saisissez un message</string>
     <string name="no_messages">Aucun message pour le moment</string>
     <string name="sms_permission_needed">L’autorisation SMS est nécessaire pour envoyer des messages</string>
     <string name="sms_failed">Impossible d’envoyer le message</string>
+    <!-- Toast со временем ухода в фон, на место %1$s подставляется время -->
     <string name="last_background">L’application est passée en arrière-plan : %1$s</string>
+    <!-- подпись исходящих и состояния отправки -->
     <string name="me">Moi</string>
     <string name="status_sending">Envoi en cours…</string>
     <string name="status_sent">Envoyé</string>
     <string name="status_failed">Non envoyé. Touchez pour réessayer</string>
     <string name="no_receive_permission">Les messages entrants ne sont pas reçus : l’autorisation SMS manque. Touchez pour l’accorder.</string>
     <string name="resend_confirm">Renvoyer au %1$s ?</string>
+    <!-- [bonus_4] звонок -->
     <string name="call">Appeler</string>
     <string name="call_failed">Impossible de passer un appel sur cet appareil</string>
+    <!-- [bonus_1] фото -->
     <string name="photo">Photo</string>
     <string name="choose_photo">Choisir une photo</string>
     <string name="remove_photo">Supprimer la photo</string>

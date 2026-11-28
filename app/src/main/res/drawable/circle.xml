@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл circle.xml: [bonus_3] круг под аватаром, цвет меняет код -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
     <solid android:color="#BDBDBD" />
 </shape>

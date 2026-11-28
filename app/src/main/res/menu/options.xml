@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл options.xml: меню на каждом экране -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- пункт "цвет заголовка", всегда внутри меню из трёх точек -->
     <item android:id="@+id/action_color"
         android:title="@string/header_color"
         android:showAsAction="never" />

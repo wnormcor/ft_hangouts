@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл item_contact.xml: одна строка списка контактов -->
+<!-- [bonus_3] карточка с закруглёнными углами -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="horizontal" android:gravity="center_vertical" android:padding="12dp"
     android:background="@drawable/card">
+    <!-- [bonus_1] круглое фото или буква -->
     <ImageView android:id="@+id/photo" style="@style/Avatar"
         android:layout_width="48dp" android:layout_height="48dp"
         android:layout_marginEnd="16dp" />
+    <!-- имя и телефон друг под другом -->
     <LinearLayout
         android:layout_width="0dp" android:layout_height="wrap_content"
         android:layout_weight="1" android:orientation="vertical">
+        <!-- имя и фамилия -->
         <TextView android:id="@+id/name"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textAppearance="?android:attr/textAppearanceMedium"
             android:textColor="@color/text" />
+        <!-- телефон -->
         <TextView android:id="@+id/phone"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textAppearance="?android:attr/textAppearanceSmall" />

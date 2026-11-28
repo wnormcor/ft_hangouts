@@ -1,21 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл activity_chat.xml: разметка экрана 4, переписка -->
+<!-- список сверху, ввод снизу -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical">
+    <!-- занимает всё свободное место по высоте -->
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1">
+        <!-- сообщения прижаты к низу, новые прокручиваются в область видимости -->
         <ListView android:id="@+id/list"
             android:layout_width="match_parent" android:layout_height="match_parent"
             android:divider="@null" android:transcriptMode="alwaysScroll"
             android:stackFromBottom="true" android:listSelector="@android:color/transparent"
             android:paddingStart="6dp" android:paddingEnd="6dp" />
+        <!-- надпись для пустой переписки -->
         <TextView android:id="@+id/empty"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="center" android:text="@string/no_messages" />
     </FrameLayout>
+    <!-- строка ввода -->
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:padding="8dp" android:gravity="bottom">
+        <!-- [bonus_3] овальное поле, до четырёх строк -->
         <EditText android:id="@+id/input"
             android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:minHeight="48dp" android:background="@drawable/field"
@@ -23,6 +30,7 @@
             android:paddingTop="8dp" android:paddingBottom="8dp"
             android:hint="@string/type_message"
             android:inputType="textCapSentences|textMultiLine" android:maxLines="4" />
+        <!-- [bonus_3] круглая кнопка отправки -->
         <ImageButton android:id="@+id/send"
             android:layout_width="48dp" android:layout_height="48dp"
             android:layout_marginStart="8dp" android:background="@drawable/button_round"

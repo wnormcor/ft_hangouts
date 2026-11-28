@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл attrs.xml: [bonus_3] собственные свойства темы, значения задаёт themes.xml -->
 <resources>
-    <!-- Light shades of the chosen colour; every theme in themes.xml sets them. -->
+    <!-- светлый оттенок для карточек и поля ввода -->
     <attr name="cardColor" format="color" />
+    <!-- цвет пузыря исходящих сообщений -->
     <attr name="bubbleOutColor" format="color" />
 </resources>

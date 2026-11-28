@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл button_filled.xml: [bonus_3] фон главной кнопки, ripple это волна при нажатии -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#55FFFFFF">
     <item>

@@ -1,35 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл activity_detail.xml: разметка экрана 2, карточка контакта -->
+<!-- прокрутка нужна на низком экране, например в ландшафте -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="16dp">
+        <!-- [bonus_1] крупное круглое фото -->
         <ImageView android:id="@+id/photo" style="@style/Avatar"
             android:layout_width="120dp" android:layout_height="120dp"
             android:layout_gravity="center_horizontal" />
+        <!-- две кнопки в ряд поровну -->
         <LinearLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:orientation="horizontal">
+            <!-- переход к переписке -->
             <Button android:id="@+id/message" style="@style/Pill.Filled"
                 android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/message" />
+            <!-- [bonus_4] звонок -->
             <Button android:id="@+id/call" style="@style/Pill.Outlined"
                 android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:text="@string/call" />
         </LinearLayout>
+        <!-- [bonus_3] плоский блок с полями: подпись и значение для каждого поля -->
         <LinearLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:orientation="vertical"
             android:background="@drawable/card" android:paddingStart="16dp"
             android:paddingEnd="16dp" android:paddingBottom="16dp">
+            <!-- имя -->
             <TextView style="@style/Label" android:text="@string/first_name" />
             <TextView android:id="@+id/first_name" style="@style/Value" />
+            <!-- фамилия -->
             <TextView style="@style/Label" android:text="@string/last_name" />
             <TextView android:id="@+id/last_name" style="@style/Value" />
+            <!-- телефон -->
             <TextView style="@style/Label" android:text="@string/phone" />
             <TextView android:id="@+id/phone" style="@style/Value" />
+            <!-- электронная почта -->
             <TextView style="@style/Label" android:text="@string/email" />
             <TextView android:id="@+id/email" style="@style/Value" />
+            <!-- адрес -->
             <TextView style="@style/Label" android:text="@string/address" />
             <TextView android:id="@+id/address" style="@style/Value" />
         </LinearLayout>

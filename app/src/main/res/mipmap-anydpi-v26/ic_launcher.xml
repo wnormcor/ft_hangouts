@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл ic_launcher.xml: значок приложения из двух слоёв, форму задаёт лаунчер -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- нижний слой -->
     <background android:drawable="@drawable/ic_launcher_background" />
+    <!-- верхний слой с логотипом -->
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
 </adaptive-icon>

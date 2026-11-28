@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- файл styles.xml: общие стили элементов -->
 <resources>
+    <!-- подпись поля на экране 2 -->
     <style name="Label">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -7,6 +9,7 @@
         <item name="android:textColor">?android:attr/colorAccent</item>
         <item name="android:layout_marginTop">12dp</item>
     </style>
+    <!-- значение поля на экране 2, текст можно выделить и скопировать -->
     <style name="Value">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -15,7 +18,7 @@
         <item name="android:textIsSelectable">true</item>
     </style>
 
-    <!-- Rounded buttons without shadow (stateListAnimator is what raises a button). -->
+    <!-- [bonus_3] основа закруглённой кнопки, stateListAnimator убран, чтобы не было тени -->
     <style name="Pill" parent="android:Widget.Material.Button.Borderless">
         <item name="android:minHeight">48dp</item>
         <item name="android:paddingStart">20dp</item>
@@ -24,15 +27,18 @@
         <item name="android:textSize">15sp</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
+    <!-- [bonus_3] главная кнопка с заливкой -->
     <style name="Pill.Filled">
         <item name="android:background">@drawable/button_filled</item>
         <item name="android:textColor">#FFFFFF</item>
     </style>
+    <!-- [bonus_3] второстепенная кнопка с рамкой -->
     <style name="Pill.Outlined">
         <item name="android:background">@drawable/button_outlined</item>
         <item name="android:textColor">?android:attr/colorAccent</item>
     </style>
 
+    <!-- [bonus_3] круглый аватар: фон задаёт форму, лишнее обрезается -->
     <style name="Avatar">
         <item name="android:background">@drawable/circle</item>
         <item name="android:clipToOutline">true</item>
