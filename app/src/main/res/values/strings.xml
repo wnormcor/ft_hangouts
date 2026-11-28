@@ -38,4 +38,10 @@
     <string name="status_failed">Not sent. Tap to retry</string>
     <string name="no_receive_permission">Incoming messages are not received: SMS permission is missing. Tap to allow.</string>
     <string name="resend_confirm">Send again to %1$s?</string>
+    <string name="call">Call</string>
+    <string name="call_failed">Cannot make a call on this device</string>
+    <string name="photo">Photo</string>
+    <string name="choose_photo">Choose photo</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="photo_failed">Could not load the picture</string>
 </resources>

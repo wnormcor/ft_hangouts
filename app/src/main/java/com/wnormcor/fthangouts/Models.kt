@@ -7,6 +7,7 @@ data class Contact(
     val phone: String,
     val email: String,
     val address: String,
+    val photo: String = "",
 ) {
     val displayName: String
         get() = listOf(firstName, lastName).filter { it.isNotBlank() }.joinToString(" ")

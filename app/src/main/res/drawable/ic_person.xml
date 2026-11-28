@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder for a contact without a picture: head and shoulders on a grey square. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#E0E0E0" android:pathData="M0,0 H24 V24 H0 Z" />
+    <path android:fillColor="#757575" android:pathData="M8,9 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path android:fillColor="#757575" android:pathData="M4,21 C4,13 20,13 20,21 Z" />
+</vector>

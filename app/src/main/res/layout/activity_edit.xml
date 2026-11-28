@@ -5,6 +5,20 @@
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="16dp">
+        <ImageView android:id="@+id/photo"
+            android:layout_width="120dp" android:layout_height="120dp"
+            android:layout_gravity="center_horizontal" android:scaleType="centerCrop"
+            android:contentDescription="@string/photo" />
+        <LinearLayout
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:orientation="horizontal">
+            <Button android:id="@+id/choose_photo"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/choose_photo" />
+            <Button android:id="@+id/remove_photo"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/remove_photo" />
+        </LinearLayout>
         <EditText android:id="@+id/first_name"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:hint="@string/first_name" android:inputType="textPersonName|textCapWords" />

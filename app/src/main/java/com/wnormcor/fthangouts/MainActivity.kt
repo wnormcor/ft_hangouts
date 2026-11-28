@@ -29,6 +29,7 @@ class MainActivity : BaseActivity() {
             val c = contacts[position]
             v.findViewById<TextView>(R.id.name).text = c.displayName
             v.findViewById<TextView>(R.id.phone).text = c.phone
+            Photos.show(v.findViewById(R.id.photo), c.photo)
             return v
         }
     }
@@ -65,11 +66,28 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
+    // An SMS from an unknown number adds a contact while the list may be on screen.
+    private val listener: (Long) -> Unit = { reload() }
+
+    override fun onStart() {
+        super.onStart()
+        Events.listen(listener)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Events.unlisten(listener)
+    }
+
+    private fun reload() {
         contacts = Db.get(this).allContacts()
         adapter.notifyDataSetChanged()
         empty.visibility = if (contacts.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        reload()
         // onResume also runs after the permission dialog and after returning from the settings.
         warning.visibility = if (canReceiveSms()) View.GONE else View.VISIBLE
     }

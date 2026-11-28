@@ -38,4 +38,10 @@
     <string name="status_failed">Не отправлено. Нажмите, чтобы повторить</string>
     <string name="no_receive_permission">Входящие сообщения не принимаются: нет разрешения на SMS. Нажмите, чтобы разрешить.</string>
     <string name="resend_confirm">Отправить еще раз на %1$s?</string>
+    <string name="call">Позвонить</string>
+    <string name="call_failed">На этом устройстве нельзя позвонить</string>
+    <string name="photo">Фото</string>
+    <string name="choose_photo">Выбрать фото</string>
+    <string name="remove_photo">Удалить фото</string>
+    <string name="photo_failed">Не удалось загрузить картинку</string>
 </resources>
