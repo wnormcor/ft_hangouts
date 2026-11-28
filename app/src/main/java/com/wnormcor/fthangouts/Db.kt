@@ -4,9 +4,13 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.telephony.PhoneNumberUtils
+import android.telephony.TelephonyManager
+import java.util.Locale
 
 /** Own SQLite storage (the system contact table is deliberately not used). */
-class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "fthangouts.db", null, 1) {
+class Db private constructor(private val context: Context) :
+    SQLiteOpenHelper(context, "fthangouts.db", null, 1) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -57,17 +61,16 @@ class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "fthangouts.d
 
     /** Finds a saved contact by phone number, ignoring formatting and country prefix. */
     fun findByPhone(number: String): Contact? {
-        val wanted = number.digitsOnly()
-        if (wanted.isEmpty()) return null
-        return allContacts().firstOrNull { samePhone(it.phone.digitsOnly(), wanted) }
+        if (number.digitsOnly().isEmpty()) return null
+        // A number without "+" is read by the dialing rules of the current network's country.
+        val telephony = context.getSystemService(TelephonyManager::class.java)
+        val country = telephony.networkCountryIso.ifEmpty { Locale.getDefault().country }
+        return allContacts().firstOrNull { samePhone(it.phone, number, country) }
     }
 
-    private fun samePhone(a: String, b: String): Boolean {
-        if (a.isEmpty() || b.isEmpty()) return false
-        if (a == b) return true
-        val n = minOf(a.length, b.length)
-        return n >= 7 && a.takeLast(n) == b.takeLast(n)
-    }
+    // Identical digits always match, even when the country is unknown.
+    private fun samePhone(a: String, b: String, country: String): Boolean =
+        a.digitsOnly() == b.digitsOnly() || PhoneNumberUtils.areSamePhoneNumber(a, b, country)
 
     fun messages(contactId: Long): List<Message> = readableDatabase.query(
         "messages", null, "contact_id=?", arrayOf(contactId.toString()), null, null, "time, id"

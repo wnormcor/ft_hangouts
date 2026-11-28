@@ -9,7 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.wnormcor.fthangouts"
-        minSdk = 26
+        // Android 12: the first version with PhoneNumberUtils.areSamePhoneNumber (see Db.kt).
+        minSdk = 31
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
