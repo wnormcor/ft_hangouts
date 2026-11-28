@@ -31,7 +31,7 @@
     <string name="no_messages">No messages yet</string>
     <string name="sms_permission_needed">SMS permission is required to send messages</string>
     <string name="sms_failed">Could not send the message</string>
-    <string name="last_background">App was in the background at %1$s</string>
+    <string name="last_background">App went to the background: %1$s</string>
     <string name="me">Me</string>
     <string name="status_sending">Sending…</string>
     <string name="status_sent">Sent</string>

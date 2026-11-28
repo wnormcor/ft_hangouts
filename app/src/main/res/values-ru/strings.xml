@@ -31,7 +31,7 @@
     <string name="no_messages">Сообщений пока нет</string>
     <string name="sms_permission_needed">Для отправки сообщений нужно разрешение на SMS</string>
     <string name="sms_failed">Не удалось отправить сообщение</string>
-    <string name="last_background">Приложение было в фоне в %1$s</string>
+    <string name="last_background">Приложение ушло в фон: %1$s</string>
     <string name="me">Я</string>
     <string name="status_sending">Отправляется…</string>
     <string name="status_sent">Отправлено</string>
