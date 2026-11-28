@@ -1,7 +1,9 @@
 package com.wnormcor.fthangouts
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Bundle
 import android.telephony.SmsManager
 import android.view.Gravity
@@ -36,6 +38,16 @@ class ChatActivity : BaseActivity() {
             v.findViewById<TextView>(R.id.sender).text = sender
             v.findViewById<TextView>(R.id.body).text = m.body
             v.findViewById<TextView>(R.id.time).text = timeFormat.format(Date(m.time))
+            val status = v.findViewById<TextView>(R.id.status)
+            status.visibility = if (m.incoming) View.GONE else View.VISIBLE
+            status.setText(
+                when (m.status) {
+                    Status.PENDING -> R.string.status_sending
+                    Status.SENT -> R.string.status_sent
+                    Status.FAILED -> R.string.status_failed
+                }
+            )
+            status.setTextColor(if (m.status == Status.FAILED) Color.RED else Color.DKGRAY)
             bubble.setBackgroundResource(if (m.incoming) R.drawable.bubble_in else R.drawable.bubble_out)
             (bubble.layoutParams as LinearLayout.LayoutParams).gravity =
                 if (m.incoming) Gravity.START else Gravity.END
@@ -57,6 +69,10 @@ class ChatActivity : BaseActivity() {
         input = findViewById(R.id.input)
         list.adapter = adapter
         findViewById<Button>(R.id.send).setOnClickListener { send() }
+        list.setOnItemClickListener { _, _, position, _ ->
+            val m = messages[position]
+            if (!m.incoming && m.status == Status.FAILED) confirmResend(m)
+        }
     }
 
     override fun onStart() {
@@ -80,21 +96,43 @@ class ChatActivity : BaseActivity() {
 
     private fun send() {
         val text = input.text.toString().trim()
-        if (text.isEmpty()) return
-        if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.SEND_SMS), 2)
-            Toast.makeText(this, R.string.sms_permission_needed, Toast.LENGTH_SHORT).show()
-            return
-        }
+        if (text.isEmpty() || !hasSendPermission()) return
         val c = contact ?: return
+        val id = Db.get(this).addMessage(c.id, text, incoming = false, status = Status.PENDING)
+        transmit(c, id, text)
+        input.setText("")
+    }
+
+    private fun confirmResend(m: Message) {
+        val c = contact ?: return
+        // The number is shown because it may have been changed since the first attempt.
+        AlertDialog.Builder(this)
+            .setMessage(getString(R.string.resend_confirm, c.phone))
+            .setPositiveButton(R.string.send) { _, _ ->
+                if (hasSendPermission() && Db.get(this).restartSending(m.id)) transmit(c, m.id, m.body)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun hasSendPermission(): Boolean {
+        if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) return true
+        requestPermissions(arrayOf(Manifest.permission.SEND_SMS), 2)
+        Toast.makeText(this, R.string.sms_permission_needed, Toast.LENGTH_SHORT).show()
+        return false
+    }
+
+    /** Hands a saved PENDING message to the modem; the answer arrives in SmsSentReceiver. */
+    private fun transmit(c: Contact, messageId: Long, text: String) {
         try {
             val sms = getSystemService(SmsManager::class.java)
-            sms.sendMultipartTextMessage(c.phone, null, sms.divideMessage(text), null, null)
-            Db.get(this).addMessage(c.id, text, incoming = false)
-            input.setText("")
-            reload()
+            val parts = sms.divideMessage(text)
+            val sent = SmsSentReceiver.intents(this, c.id, messageId, parts.size)
+            sms.sendMultipartTextMessage(c.phone, null, parts, sent, null)
         } catch (e: Exception) {
+            Db.get(this).markFailed(messageId)
             Toast.makeText(this, R.string.sms_failed, Toast.LENGTH_SHORT).show()
         }
+        reload()
     }
 }

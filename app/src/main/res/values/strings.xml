@@ -33,4 +33,9 @@
     <string name="sms_failed">Could not send the message</string>
     <string name="last_background">App was in the background at %1$s</string>
     <string name="me">Me</string>
+    <string name="status_sending">Sending…</string>
+    <string name="status_sent">Sent</string>
+    <string name="status_failed">Not sent. Tap to retry</string>
+    <string name="no_receive_permission">Incoming messages are not received: SMS permission is missing. Tap to allow.</string>
+    <string name="resend_confirm">Send again to %1$s?</string>
 </resources>

@@ -10,7 +10,7 @@ import java.util.Locale
 
 /** Own SQLite storage (the system contact table is deliberately not used). */
 class Db private constructor(private val context: Context) :
-    SQLiteOpenHelper(context, "fthangouts.db", null, 1) {
+    SQLiteOpenHelper(context, "fthangouts.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -25,9 +25,17 @@ class Db private constructor(private val context: Context) :
                 contact_id INTEGER NOT NULL, body TEXT NOT NULL,
                 incoming INTEGER NOT NULL, time INTEGER NOT NULL)"""
         )
+        addStatusColumn(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) addStatusColumn(db)
+    }
+
+    // Version 2. Messages saved earlier count as sent.
+    private fun addStatusColumn(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE messages ADD COLUMN status INTEGER NOT NULL DEFAULT ${Status.SENT.ordinal}")
+    }
 
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
@@ -83,16 +91,35 @@ class Db private constructor(private val context: Context) :
                     c.getString(c.getColumnIndexOrThrow("body")),
                     c.getInt(c.getColumnIndexOrThrow("incoming")) == 1,
                     c.getLong(c.getColumnIndexOrThrow("time")),
+                    Status.values()[c.getInt(c.getColumnIndexOrThrow("status"))],
                 )
             )
         }
     }
 
-    fun addMessage(contactId: Long, body: String, incoming: Boolean, time: Long = System.currentTimeMillis()) {
+    fun addMessage(contactId: Long, body: String, incoming: Boolean, status: Status = Status.SENT): Long =
         writableDatabase.insert("messages", null, ContentValues().apply {
             put("contact_id", contactId); put("body", body)
-            put("incoming", if (incoming) 1 else 0); put("time", time)
+            put("incoming", if (incoming) 1 else 0); put("time", System.currentTimeMillis())
+            put("status", status.ordinal)
         })
+
+    /** Turns a FAILED message into a PENDING one again; false if it is not FAILED any more. */
+    fun restartSending(messageId: Long): Boolean = writableDatabase.update(
+        "messages",
+        ContentValues().apply { put("status", Status.PENDING.ordinal); put("time", System.currentTimeMillis()) },
+        "id=? AND status=?", arrayOf(messageId.toString(), Status.FAILED.ordinal.toString())
+    ) > 0
+
+    /** A long SMS is sent in parts: one failed part makes the whole message FAILED for good. */
+    fun markFailed(messageId: Long) = setStatus(Status.FAILED, "id=?", arrayOf(messageId.toString()))
+
+    fun markSent(messageId: Long) = setStatus(
+        Status.SENT, "id=? AND status=?", arrayOf(messageId.toString(), Status.PENDING.ordinal.toString())
+    )
+
+    private fun setStatus(status: Status, where: String, args: Array<String>) {
+        writableDatabase.update("messages", ContentValues().apply { put("status", status.ordinal) }, where, args)
     }
 
     private fun android.database.Cursor.toContact() = Contact(

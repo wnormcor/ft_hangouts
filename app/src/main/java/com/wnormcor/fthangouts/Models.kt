@@ -12,10 +12,14 @@ data class Contact(
         get() = listOf(firstName, lastName).filter { it.isNotBlank() }.joinToString(" ")
 }
 
+/** State of an outgoing SMS; incoming ones are always SENT. Stored as the ordinal. */
+enum class Status { PENDING, SENT, FAILED }
+
 data class Message(
     val id: Long,
     val contactId: Long,
     val body: String,
     val incoming: Boolean,
     val time: Long,
+    val status: Status,
 )

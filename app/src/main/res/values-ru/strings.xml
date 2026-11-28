@@ -33,4 +33,9 @@
     <string name="sms_failed">Не удалось отправить сообщение</string>
     <string name="last_background">Приложение было в фоне в %1$s</string>
     <string name="me">Я</string>
+    <string name="status_sending">Отправляется…</string>
+    <string name="status_sent">Отправлено</string>
+    <string name="status_failed">Не отправлено. Нажмите, чтобы повторить</string>
+    <string name="no_receive_permission">Входящие сообщения не принимаются: нет разрешения на SMS. Нажмите, чтобы разрешить.</string>
+    <string name="resend_confirm">Отправить еще раз на %1$s?</string>
 </resources>

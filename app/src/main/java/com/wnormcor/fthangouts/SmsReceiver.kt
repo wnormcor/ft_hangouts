@@ -14,7 +14,7 @@ class SmsReceiver : BroadcastReceiver() {
         parts.groupBy { it.originatingAddress.orEmpty() }.forEach { (from, sms) ->
             val contact = db.findByPhone(from) ?: return@forEach
             db.addMessage(contact.id, sms.joinToString("") { it.messageBody.orEmpty() }, incoming = true)
-            Events.messageAdded(contact.id)
+            Events.messagesChanged(contact.id)
         }
     }
 }

@@ -23,6 +23,8 @@
         <activity android:name=".EditActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ChatActivity" android:windowSoftInputMode="adjustResize" />
 
+        <receiver android:name=".SmsSentReceiver" android:exported="false" />
+
         <receiver
             android:name=".SmsReceiver"
             android:exported="true"
