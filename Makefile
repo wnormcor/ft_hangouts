@@ -42,6 +42,10 @@ unexport ANDROID_SDK_ROOT
 TOOLS_PATH                      := /home/wnormcor/goinfre/jdk/bin:/home/wnormcor/goinfre/Android/Sdk/cmdline-tools/latest/bin:/home/wnormcor/goinfre/Android/Sdk/platform-tools:/home/wnormcor/goinfre/Android/Sdk/emulator
 export PATH := $(TOOLS_PATH):$(PATH)
 
+# IPV6FIX                       библиотека для модема эмулятора (tools/ipv6fix.c), с ней запускаем эмулятор
+IPV6FIX                         := /home/wnormcor/goinfre/ipv6fix/ipv6fix.so
+EMULATOR_PRELOAD                := LD_PRELOAD=$(IPV6FIX)
+
 # на macOS берутся переменные терминала (~/.zshrc)
 endif
 
@@ -49,10 +53,10 @@ endif
 .DEFAULT_GOAL := help
 
 # это команды, а не файлы
-.PHONY: help env install check jdk sdk-tools packages build avd emulator run sms sent inbox show_sms clean
+.PHONY: help env install check jdk sdk-tools packages ipv6fix build avd emulator run sms sent inbox show_sms clean
 
 help: ## Show help
-	@awk -F':.*## ' '/^[a-z_-]+:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
+	@awk -F':.*## ' '/^[a-z0-9_-]+:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
 
 # make не может изменить ваш терминал, поэтому печатает команды, а выполняет их ваш shell.
 # eval выполняет весь вывод: здесь только export и unset, все строки с @,
@@ -79,13 +83,13 @@ endif
 	@echo >&2
 
 # build в конце: Gradle и библиотеки скачиваются заранее, а не на защите
-install: check jdk sdk-tools packages avd build  ## Download missing and build (check => jdk => sdk => packages => avd => build):
+install: check jdk sdk-tools packages ipv6fix avd build  ## Download missing and build (check => jdk => sdk => packages => ipv6fix => avd => build):
 
 check:  ##  > Check tools and KVM
 	@echo
-	@echo '== [1/6] Check required programs / KVM'
+	@echo '== [1/7] Check required programs / KVM'
 	@echo
-	@type curl unzip tar sha256sum setsid
+	@type curl unzip tar sha256sum setsid gcc
 	@echo
 	@test -r /dev/kvm -a -w /dev/kvm && echo 'OK: KVM' || echo 'WARNING: /dev/kvm is not usable (эмулятор не запустится)'
 	@echo
@@ -93,7 +97,7 @@ check:  ##  > Check tools and KVM
 # jdk => нужны curl и tar
 jdk:  ##  > Install JDK 17
 	@echo
-	@echo '== [2/6] JDK 17: download if javac does not work'
+	@echo '== [2/7] JDK 17: download if javac does not work'
 	@echo
 	@"$$JAVA_HOME/bin/javac" -version || ( \
 	  mkdir -p "$$JAVA_HOME" && \
@@ -105,7 +109,7 @@ jdk:  ##  > Install JDK 17
 # sdk-tools => нужны curl, sha256sum и unzip
 sdk-tools:  ##  > Install sdkmanager (android tools)
 	@echo
-	@echo '== [3/6] Android command-line tools 20.0: download if missing => sdkmanager и avdmanager'
+	@echo '== [3/7] Android command-line tools 20.0: download if missing => sdkmanager и avdmanager'
 	@echo
 	@test -x "$$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" || ( \
 	  mkdir -p "$$ANDROID_HOME/cmdline-tools" && cd "$$ANDROID_HOME/cmdline-tools" && \
@@ -118,7 +122,7 @@ sdk-tools:  ##  > Install sdkmanager (android tools)
 # packages => нужны jdk и sdk-tools => запускает sdkmanager, которому нужна Java
 packages:  ##  > Install SDK packages (packages & phone image)
 	@echo
-	@echo '== [4/6] SDK packages: install if any is missing, answer y to the licenses [Ставим пакеты, если чего-то нет -> на лицензии y]'
+	@echo '== [4/7] SDK packages: install if any is missing, answer y to the licenses [Ставим пакеты, если чего-то нет -> на лицензии y]'
 	@echo
 	test -f "$$ANDROID_HOME/platform-tools/adb" \
 	  -a -f "$$ANDROID_HOME/platforms/android-36/android.jar" \
@@ -133,11 +137,26 @@ packages:  ##  > Install SDK packages (packages & phone image)
 	    "system-images;android-34;default;x86_64" )
 	@echo
 
+# ipv6fix => нужен gcc. Без библиотеки на Linux, где из IPv6 есть только ::1,
+# эмулятор остаётся без SIM и SMS не ходят. Пересобирается, только если изменился .c
+ipv6fix:  ##  > Build the emulator modem fix [библиотека для SMS в эмуляторе]
+ifeq ($(OS_NAME),Linux)
+	@echo
+	@echo '== [5/7] Emulator modem fix: build if missing or changed [Собираем библиотеку, чтобы в эмуляторе работали SMS]'
+	@echo
+	test $(IPV6FIX) -nt tools/ipv6fix.c || ( \
+	  mkdir -p $(dir $(IPV6FIX)) && \
+	  gcc -shared -fPIC -Wall -o $(IPV6FIX) tools/ipv6fix.c -ldl )
+	@echo
+else
+	@echo 'macOS: emulator modem fix is not needed [на Mac не нужно]'
+endif
+
 # avd => нужны packages (нужен образ телефона)
 # настройки как в install_env; hw.keyboard=yes: можно печатать с клавиатуры компьютера
 avd:  ##  > Create the virtual phone [создать виртуальный телефон ft34]
 	@echo
-	@echo '== [5/6] Virtual phone ft34 (Android 14, no Google services): create if missing [Создаем ft34, если нет]'
+	@echo '== [6/7] Virtual phone ft34 (Android 14, no Google services): create if missing [Создаем ft34, если нет]'
 	@echo
 	test -f "$$ANDROID_AVD_HOME/ft34.avd/config.ini" || ( \
 	  mkdir -p "$$ANDROID_AVD_HOME" && \
@@ -155,7 +174,7 @@ avd:  ##  > Create the virtual phone [создать виртуальный те
 # Gradle -> скачивает всё нужное заранее
 build:  ##  > Build the debug APK
 	@echo
-	@echo '== [6/6] Build [Собираем приложение]'
+	@echo '== [7/7] Build [Собираем приложение]'
 	@echo
 	./gradlew assembleDebug
 	@echo
@@ -174,17 +193,20 @@ build:  ##  > Build the debug APK
 # 		~/Library/Android/sdk/platform-tools/adb -e emu kill
 
 # setsid: эмулятор не закроется от Ctrl+C и закрытия терминала
-emulator: avd  ## Start the virtual phone and wait [запустить телефон и дождаться загрузки]
+# LD_PRELOAD (только Linux): библиотека ipv6fix, чтобы в телефоне была SIM
+# -no-snapshot-load: полная загрузка, без восстановления сохранённого состояния
+# уже запущенный эмулятор не перезапускается: сначала adb -e emu kill
+emulator: avd ipv6fix  ## Start the virtual phone and wait [запустить телефон и дождаться загрузки]
 	@echo
 	@echo '== Start the emulator if none is running, log: /home/wnormcor/goinfre/emulator.log'
 	@echo
-	adb devices | grep '^emulator-' || { setsid nohup emulator -avd ft34 > /home/wnormcor/goinfre/emulator.log 2>&1 & }
+	adb devices | grep '^emulator-' || { $(EMULATOR_PRELOAD) setsid nohup emulator -avd ft34 -no-snapshot-load > /home/wnormcor/goinfre/emulator.log 2>&1 & }
 	@echo
 	@echo '== Wait for Android to boot, up to 5 minutes [Ждем загрузки Android, до 5 минут]'
 	@echo
 	timeout --foreground 300 adb -e wait-for-device shell 'while [ "$$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done' \
 	  || { tail -n 15 /home/wnormcor/goinfre/emulator.log; \
-	       echo 'Try software graphics [Попробуйте программную графику]: emulator -avd ft34 -gpu swiftshader_indirect'; false; }
+	       echo 'Try software graphics [Попробуйте программную графику]: $(EMULATOR_PRELOAD) emulator -avd ft34 -gpu swiftshader_indirect'; false; }
 	@echo
 	@echo '== Show the on-screen keyboard too, enable auto-rotate'
 	@echo
