@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The 42 logo. Outline from https://commons.wikimedia.org/wiki/File:42_Logo.svg
+    The group scales it to 52x37 and centres it inside the adaptive icon safe zone
+    (a circle of diameter 66), so no launcher mask can cut it.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- "4" -->
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineJoin="miter"
-        android:pathData="M45,32 L26,60 H58 M45,32 V78" />
-    <!-- "2" -->
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineJoin="miter"
-        android:pathData="M64,36 H85 V54 H64 V70 H86" />
+    <group android:scaleX="0.058" android:scaleY="0.058"
+        android:translateX="26.16" android:translateY="38.72">
+        <!-- "4" -->
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M32,412.6 H362.1 V578 H526.8 V279.1 H197.3 L526.8,-51.1 H362.1 L32,279.1 Z" />
+        <!-- "2": top triangle, middle part, bottom triangle -->
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M597.9,114.2 L762.7,-51.1 H597.9 Z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M762.7,114.2 L597.9,279.1 V443.9 H762.7 V279.1 L928,114.2 V-51.1 H762.7 Z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M928,279.1 L762.7,443.9 H928 Z" />
+    </group>
 </vector>
