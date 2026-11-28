@@ -120,16 +120,18 @@ sdk-tools:  ##  > Install sdkmanager (android tools)
 	@echo
 
 # packages => нужны jdk и sdk-tools => запускает sdkmanager, которому нужна Java
+# < <(yes): на вопросы о лицензиях отвечаем y без участия человека; не через "yes |",
+# потому что с pipefail прерванный yes сделал бы всю команду неудачной
 packages:  ##  > Install SDK packages (packages & phone image)
 	@echo
-	@echo '== [4/7] SDK packages: install if any is missing, answer y to the licenses [Ставим пакеты, если чего-то нет -> на лицензии y]'
+	@echo '== [4/7] SDK packages: install if any is missing, licenses are accepted automatically [Ставим пакеты, если чего-то нет -> лицензии принимаются сами]'
 	@echo
 	test -f "$$ANDROID_HOME/platform-tools/adb" \
 	  -a -f "$$ANDROID_HOME/platforms/android-36/android.jar" \
 	  -a -f "$$ANDROID_HOME/build-tools/35.0.0/aapt" \
 	  -a -f "$$ANDROID_HOME/emulator/emulator" \
 	  -a -f "$$ANDROID_HOME/system-images/android-34/default/x86_64/system.img" \
-	  || ( sdkmanager --licenses && sdkmanager \
+	  || ( sdkmanager --licenses < <(yes) && sdkmanager \
 	    "platform-tools" \
 	    "platforms;android-36" \
 	    "build-tools;35.0.0" \
