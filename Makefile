@@ -53,7 +53,7 @@ endif
 .DEFAULT_GOAL := help
 
 # это команды, а не файлы
-.PHONY: help env install check jdk sdk-tools packages ipv6fix build avd emulator run sms sent inbox show_sms clean
+.PHONY: help env install check jdk sdk-tools packages ipv6fix build avd recreate emulator run sms sent inbox show_sms clean
 
 help: ## Show help
 	@awk -F':.*## ' '/^[a-z0-9_-]+:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
@@ -169,6 +169,28 @@ avd:  ##  > Create the virtual phone [создать виртуальный те
 	    hw.gpu.enabled=yes hw.gpu.mode=auto hw.initialOrientation=portrait \
 	    >> "$$ANDROID_AVD_HOME/ft34.avd/config.ini" )
 	@echo
+
+# телефон "из коробки": удаляет ft34 со всеми приложениями и данными и создаёт заново (цель avd)
+# ft34 общий с mobile_piscine/install_env: данные других проектов на нём тоже пропадут
+# только Linux: цель avd ставит образ x86_64, на Mac телефон удалился бы и не создался
+recreate:  ## Delete ft34 with all data and create it again [пересоздать телефон ft34 с нуля]
+ifeq ($(OS_NAME),Linux)
+	@echo
+	@echo '== Recreate ft34: all apps, contacts and SMS on it will be lost [Всё на телефоне ft34 пропадёт]'
+	@echo
+	@echo '== Stop ft34 if it is running [Выключаем ft34, если запущен]'
+	@echo
+	adb -e emu avd name | tr -d '\r' | grep -x ft34 && { adb -e emu kill; sleep 5; } || echo 'ft34 is not running [не запущен]'
+	@echo
+	@echo '== Delete ft34 [Удаляем]'
+	@echo
+	test ! -f "$$ANDROID_AVD_HOME/ft34.avd/config.ini" || avdmanager delete avd --name ft34
+	@$(MAKE) --no-print-directory avd
+	@echo 'Next [Дальше]: make emulator, then make run'
+	@echo
+else
+	@echo 'recreate works on Linux only, ft34 is not touched [только для Linux]'
+endif
 
 # build	=> нужны jdk и packages
 # Gradle -> скачивает всё нужное заранее
