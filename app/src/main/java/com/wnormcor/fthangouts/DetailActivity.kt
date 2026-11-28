@@ -58,7 +58,7 @@ class DetailActivity : BaseActivity() {
         if (c == null) { finish(); return }
         contact = c
         title = c.displayName
-        Photos.show(findViewById(R.id.photo), c.photo)
+        Photos.show(findViewById(R.id.photo), c.photo, c.displayName)
         findViewById<TextView>(R.id.first_name).text = c.firstName
         findViewById<TextView>(R.id.last_name).text = c.lastName.ifEmpty { "—" }
         findViewById<TextView>(R.id.phone).text = c.phone

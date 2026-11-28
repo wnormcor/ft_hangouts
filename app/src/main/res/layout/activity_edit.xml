@@ -5,36 +5,41 @@
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="16dp">
-        <ImageView android:id="@+id/photo"
+        <ImageView android:id="@+id/photo" style="@style/Avatar"
             android:layout_width="120dp" android:layout_height="120dp"
-            android:layout_gravity="center_horizontal" android:scaleType="centerCrop"
-            android:contentDescription="@string/photo" />
+            android:layout_gravity="center_horizontal" />
         <LinearLayout
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal" android:orientation="horizontal">
-            <Button android:id="@+id/choose_photo"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+            <Button android:id="@+id/choose_photo" style="@style/Pill.Outlined"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/choose_photo" />
-            <Button android:id="@+id/remove_photo"
+            <Button android:id="@+id/remove_photo" style="@style/Pill.Outlined"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/remove_photo" />
+                android:layout_marginStart="8dp" android:text="@string/remove_photo" />
         </LinearLayout>
-        <EditText android:id="@+id/first_name"
+        <LinearLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/first_name" android:inputType="textPersonName|textCapWords" />
-        <EditText android:id="@+id/last_name"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/last_name" android:inputType="textPersonName|textCapWords" />
-        <EditText android:id="@+id/phone"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/phone" android:inputType="phone" />
-        <EditText android:id="@+id/email"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/address"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/address" android:inputType="textPostalAddress|textCapWords" />
-        <Button android:id="@+id/save"
+            android:layout_marginTop="16dp" android:orientation="vertical"
+            android:background="@drawable/card" android:padding="12dp">
+            <EditText android:id="@+id/first_name"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:hint="@string/first_name" android:inputType="textPersonName|textCapWords" />
+            <EditText android:id="@+id/last_name"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:hint="@string/last_name" android:inputType="textPersonName|textCapWords" />
+            <EditText android:id="@+id/phone"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:hint="@string/phone" android:inputType="phone" />
+            <EditText android:id="@+id/email"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:hint="@string/email" android:inputType="textEmailAddress" />
+            <EditText android:id="@+id/address"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:hint="@string/address" android:inputType="textPostalAddress|textCapWords" />
+        </LinearLayout>
+        <Button android:id="@+id/save" style="@style/Pill.Filled"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:text="@string/save" />
     </LinearLayout>

@@ -6,8 +6,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
@@ -29,7 +27,7 @@ class MainActivity : BaseActivity() {
             val c = contacts[position]
             v.findViewById<TextView>(R.id.name).text = c.displayName
             v.findViewById<TextView>(R.id.phone).text = c.phone
-            Photos.show(v.findViewById(R.id.photo), c.photo)
+            Photos.show(v.findViewById(R.id.photo), c.photo, c.displayName)
             return v
         }
     }
@@ -43,6 +41,9 @@ class MainActivity : BaseActivity() {
         list.adapter = adapter
         list.setOnItemClickListener { _, _, _, id ->
             startActivity(Intent(this, DetailActivity::class.java).putExtra(EXTRA_ID, id))
+        }
+        findViewById<View>(R.id.action_add).setOnClickListener {
+            startActivity(Intent(this, EditActivity::class.java))
         }
         warning = findViewById(R.id.sms_warning)
         warning.setOnClickListener { requestSmsPermissions(REQUEST_FROM_WARNING) }
@@ -90,19 +91,6 @@ class MainActivity : BaseActivity() {
         reload()
         // onResume also runs after the permission dialog and after returning from the settings.
         warning.visibility = if (canReceiveSms()) View.GONE else View.VISIBLE
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main, menu)
-        return super.onCreateOptionsMenu(menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_add) {
-            startActivity(Intent(this, EditActivity::class.java))
-            return true
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     companion object {

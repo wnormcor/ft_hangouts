@@ -10,12 +10,22 @@
     <FrameLayout
         android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1">
+        <!-- bottom padding: the last contact can be scrolled above the round button -->
         <ListView android:id="@+id/list"
-            android:layout_width="match_parent" android:layout_height="match_parent" />
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false" android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:paddingTop="12dp" android:paddingBottom="88dp"
+            android:divider="@android:color/transparent" android:dividerHeight="8dp"
+            android:listSelector="@android:color/transparent" android:scrollbarStyle="outsideOverlay" />
         <TextView android:id="@+id/empty"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="center" android:padding="24dp"
             android:gravity="center" android:text="@string/no_contacts"
             android:textAppearance="?android:attr/textAppearanceMedium" />
+        <ImageButton android:id="@+id/action_add"
+            android:layout_width="56dp" android:layout_height="56dp"
+            android:layout_gravity="bottom|end" android:layout_margin="16dp"
+            android:background="@drawable/button_round" android:src="@drawable/ic_add"
+            android:scaleType="center" android:contentDescription="@string/add_contact" />
     </FrameLayout>
 </LinearLayout>

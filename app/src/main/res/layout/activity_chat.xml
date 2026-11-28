@@ -7,20 +7,26 @@
         <ListView android:id="@+id/list"
             android:layout_width="match_parent" android:layout_height="match_parent"
             android:divider="@null" android:transcriptMode="alwaysScroll"
-            android:stackFromBottom="true" />
+            android:stackFromBottom="true" android:listSelector="@android:color/transparent"
+            android:paddingStart="6dp" android:paddingEnd="6dp" />
         <TextView android:id="@+id/empty"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="center" android:text="@string/no_messages" />
     </FrameLayout>
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:padding="8dp">
+        android:orientation="horizontal" android:padding="8dp" android:gravity="bottom">
         <EditText android:id="@+id/input"
             android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:hint="@string/type_message"
+            android:layout_weight="1" android:minHeight="48dp" android:background="@drawable/field"
+            android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:paddingTop="8dp" android:paddingBottom="8dp"
+            android:hint="@string/type_message"
             android:inputType="textCapSentences|textMultiLine" android:maxLines="4" />
-        <Button android:id="@+id/send"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/send" />
+        <ImageButton android:id="@+id/send"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_marginStart="8dp" android:background="@drawable/button_round"
+            android:src="@drawable/ic_send" android:scaleType="center"
+            android:contentDescription="@string/send" />
     </LinearLayout>
 </LinearLayout>

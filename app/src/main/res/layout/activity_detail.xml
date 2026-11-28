@@ -4,25 +4,34 @@
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="16dp">
-        <ImageView android:id="@+id/photo"
+        <ImageView android:id="@+id/photo" style="@style/Avatar"
             android:layout_width="120dp" android:layout_height="120dp"
-            android:layout_gravity="center_horizontal" android:scaleType="centerCrop"
-            android:contentDescription="@string/photo" />
-        <TextView style="@style/Label" android:text="@string/first_name" />
-        <TextView android:id="@+id/first_name" style="@style/Value" />
-        <TextView style="@style/Label" android:text="@string/last_name" />
-        <TextView android:id="@+id/last_name" style="@style/Value" />
-        <TextView style="@style/Label" android:text="@string/phone" />
-        <TextView android:id="@+id/phone" style="@style/Value" />
-        <TextView style="@style/Label" android:text="@string/email" />
-        <TextView android:id="@+id/email" style="@style/Value" />
-        <TextView style="@style/Label" android:text="@string/address" />
-        <TextView android:id="@+id/address" style="@style/Value" />
-        <Button android:id="@+id/message"
+            android:layout_gravity="center_horizontal" />
+        <LinearLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" android:text="@string/message" />
-        <Button android:id="@+id/call"
+            android:layout_marginTop="16dp" android:orientation="horizontal">
+            <Button android:id="@+id/message" style="@style/Pill.Filled"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/message" />
+            <Button android:id="@+id/call" style="@style/Pill.Outlined"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="@string/call" />
+        </LinearLayout>
+        <LinearLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/call" />
+            android:layout_marginTop="16dp" android:orientation="vertical"
+            android:background="@drawable/card" android:paddingStart="16dp"
+            android:paddingEnd="16dp" android:paddingBottom="16dp">
+            <TextView style="@style/Label" android:text="@string/first_name" />
+            <TextView android:id="@+id/first_name" style="@style/Value" />
+            <TextView style="@style/Label" android:text="@string/last_name" />
+            <TextView android:id="@+id/last_name" style="@style/Value" />
+            <TextView style="@style/Label" android:text="@string/phone" />
+            <TextView android:id="@+id/phone" style="@style/Value" />
+            <TextView style="@style/Label" android:text="@string/email" />
+            <TextView android:id="@+id/email" style="@style/Value" />
+            <TextView style="@style/Label" android:text="@string/address" />
+            <TextView android:id="@+id/address" style="@style/Value" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

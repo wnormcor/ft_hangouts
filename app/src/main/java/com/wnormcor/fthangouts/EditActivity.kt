@@ -62,6 +62,12 @@ class EditActivity : BaseActivity() {
         }
     }
 
+    // The typed name is restored after onCreate; the avatar letter depends on it.
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        showPhoto()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_PHOTO, photo)
@@ -101,7 +107,8 @@ class EditActivity : BaseActivity() {
     }
 
     private fun showPhoto() {
-        Photos.show(findViewById(R.id.photo), photo)
+        val name = findViewById<EditText>(R.id.first_name).text.toString().trim()
+        Photos.show(findViewById(R.id.photo), photo, name)
         findViewById<View>(R.id.remove_photo).visibility = if (photo.isEmpty()) View.GONE else View.VISIBLE
     }
 

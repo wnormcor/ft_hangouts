@@ -1,4 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:Theme.Material.Light.DarkActionBar" />
+    <!-- One theme per header colour: it paints the whole app (bars, buttons, bubbles). -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.DarkActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:actionBarStyle">@style/AppActionBar</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:colorPrimary">#3F51B5</item>
+        <item name="android:colorPrimaryDark">#303F9F</item>
+        <item name="android:colorAccent">#3F51B5</item>
+        <item name="cardColor">#ECEEF8</item>
+        <item name="bubbleOutColor">#D6DAF5</item>
+    </style>
+
+    <style name="AppTheme.Blue">
+        <item name="android:colorPrimary">#1565C0</item>
+        <item name="android:colorPrimaryDark">#0D47A1</item>
+        <item name="android:colorAccent">#1565C0</item>
+        <item name="cardColor">#E8F0FB</item>
+        <item name="bubbleOutColor">#CFE2FA</item>
+    </style>
+
+    <style name="AppTheme.Green">
+        <item name="android:colorPrimary">#2E7D32</item>
+        <item name="android:colorPrimaryDark">#1B5E20</item>
+        <item name="android:colorAccent">#2E7D32</item>
+        <item name="cardColor">#EAF4EA</item>
+        <item name="bubbleOutColor">#CDE8CE</item>
+    </style>
+
+    <style name="AppTheme.Red">
+        <item name="android:colorPrimary">#C62828</item>
+        <item name="android:colorPrimaryDark">#8E0000</item>
+        <item name="android:colorAccent">#C62828</item>
+        <item name="cardColor">#FBECEC</item>
+        <item name="bubbleOutColor">#F7D3D3</item>
+    </style>
+
+    <style name="AppTheme.Purple">
+        <item name="android:colorPrimary">#6A1B9A</item>
+        <item name="android:colorPrimaryDark">#4A148C</item>
+        <item name="android:colorAccent">#6A1B9A</item>
+        <item name="cardColor">#F3EAF7</item>
+        <item name="bubbleOutColor">#E4CDEF</item>
+    </style>
+
+    <style name="AppTheme.Orange">
+        <item name="android:colorPrimary">#EF6C00</item>
+        <item name="android:colorPrimaryDark">#C25700</item>
+        <item name="android:colorAccent">#EF6C00</item>
+        <item name="cardColor">#FEF0E3</item>
+        <item name="bubbleOutColor">#FCDDBF</item>
+    </style>
+
+    <style name="AppTheme.Teal">
+        <item name="android:colorPrimary">#00796B</item>
+        <item name="android:colorPrimaryDark">#004D40</item>
+        <item name="android:colorAccent">#00796B</item>
+        <item name="cardColor">#E5F2F0</item>
+        <item name="bubbleOutColor">#C6E5E0</item>
+    </style>
+
+    <!-- Flat header: no shadow. -->
+    <style name="AppActionBar" parent="android:Widget.Material.Light.ActionBar.Solid">
+        <item name="android:elevation">0dp</item>
+        <item name="android:background">?android:attr/colorPrimary</item>
+        <item name="android:titleTextStyle">@style/AppTitle</item>
+    </style>
+    <style name="AppTitle" parent="android:TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
 </resources>

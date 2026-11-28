@@ -10,7 +10,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -68,7 +67,7 @@ class ChatActivity : BaseActivity() {
         list = findViewById(R.id.list)
         input = findViewById(R.id.input)
         list.adapter = adapter
-        findViewById<Button>(R.id.send).setOnClickListener { send() }
+        findViewById<View>(R.id.send).setOnClickListener { send() }
         list.setOnItemClickListener { _, _, position, _ ->
             val m = messages[position]
             if (!m.incoming && m.status == Status.FAILED) confirmResend(m)

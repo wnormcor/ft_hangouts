@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light shades of the chosen colour; every theme in themes.xml sets them. -->
+    <attr name="cardColor" format="color" />
+    <attr name="bubbleOutColor" format="color" />
+</resources>
