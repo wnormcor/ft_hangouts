@@ -16,34 +16,38 @@ SHELL               := /bin/bash
 # Linux или Darwin (macOS)
 OS_NAME := $(shell uname -s)
 
-# Переменные окружения (взял прямые пути) => передаем каждой команде, только на Linux
+# папка для крупных файлов: ~/goinfre того, кто запускает make; другую можно задать: make install GOINFRE=/путь
+# пишем $(HOME), а не ~: внутри переменных знак ~ не раскрывается
+GOINFRE ?= $(HOME)/goinfre
+
+# Переменные окружения => передаем каждой команде, только на Linux
 # (комментарии только отдельной строкой: пробелы перед # попали бы в значение)
 ifeq ($(OS_NAME),Linux)
 
 # JDK 17                       Java 17 для Gradle и инструментов Android
-export JAVA_HOME                := /home/wnormcor/goinfre/jdk
+export JAVA_HOME                := $(GOINFRE)/jdk
 
 # Android SDK                   adb, эмулятор, образ телефона
-export ANDROID_HOME             := /home/wnormcor/goinfre/Android/Sdk
+export ANDROID_HOME             := $(GOINFRE)/Android/Sdk
 
 # Android (ключи и настройки)   чтобы не занимать home
-export ANDROID_USER_HOME        := /home/wnormcor/goinfre/android-user
+export ANDROID_USER_HOME        := $(GOINFRE)/android-user
 
 # AVD                           виртуальные телефоны
-export ANDROID_AVD_HOME         := /home/wnormcor/goinfre/android-user/avd
+export ANDROID_AVD_HOME         := $(GOINFRE)/android-user/avd
 
 # GRADLE                        сам Gradle и библиотеки
-export GRADLE_USER_HOME         := /home/wnormcor/goinfre/gradle
+export GRADLE_USER_HOME         := $(GOINFRE)/gradle
 
 # старая переменная => значение конфликтует с ANDROID_HOME
 unexport ANDROID_SDK_ROOT
 
 # TOOLS_PATH                    чтобы работали java, sdkmanager, avdmanager, adb, emulator
-TOOLS_PATH                      := /home/wnormcor/goinfre/jdk/bin:/home/wnormcor/goinfre/Android/Sdk/cmdline-tools/latest/bin:/home/wnormcor/goinfre/Android/Sdk/platform-tools:/home/wnormcor/goinfre/Android/Sdk/emulator
+TOOLS_PATH                      := $(GOINFRE)/jdk/bin:$(GOINFRE)/Android/Sdk/cmdline-tools/latest/bin:$(GOINFRE)/Android/Sdk/platform-tools:$(GOINFRE)/Android/Sdk/emulator
 export PATH := $(TOOLS_PATH):$(PATH)
 
 # IPV6FIX                       библиотека для модема эмулятора (tools/ipv6fix.c), с ней запускаем эмулятор
-IPV6FIX                         := /home/wnormcor/goinfre/ipv6fix/ipv6fix.so
+IPV6FIX                         := $(GOINFRE)/ipv6fix/ipv6fix.so
 EMULATOR_PRELOAD                := LD_PRELOAD=$(IPV6FIX)
 
 # на macOS берутся переменные терминала (~/.zshrc)
@@ -222,14 +226,14 @@ endif
 # уже запущенный эмулятор не перезапускается: сначала adb -e emu kill
 emulator: avd ipv6fix  ## Start the virtual phone and wait [запустить телефон и дождаться загрузки]
 	@echo
-	@echo '== Start the emulator if none is running, log: /home/wnormcor/goinfre/emulator.log'
+	@echo '== Start the emulator if none is running, log: $(GOINFRE)/emulator.log'
 	@echo
-	adb devices | grep '^emulator-' || { $(EMULATOR_PRELOAD) setsid nohup emulator -avd ft34 -no-snapshot-load > /home/wnormcor/goinfre/emulator.log 2>&1 & }
+	adb devices | grep '^emulator-' || { $(EMULATOR_PRELOAD) setsid nohup emulator -avd ft34 -no-snapshot-load > $(GOINFRE)/emulator.log 2>&1 & }
 	@echo
 	@echo '== Wait for Android to boot, up to 5 minutes [Ждем загрузки Android, до 5 минут]'
 	@echo
 	timeout --foreground 300 adb -e wait-for-device shell 'while [ "$$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done' \
-	  || { tail -n 15 /home/wnormcor/goinfre/emulator.log; \
+	  || { tail -n 15 $(GOINFRE)/emulator.log; \
 	       echo 'Try software graphics [Попробуйте программную графику]: $(EMULATOR_PRELOAD) emulator -avd ft34 -gpu swiftshader_indirect'; false; }
 	@echo
 	@echo '== Show the on-screen keyboard too, enable auto-rotate'
