@@ -53,7 +53,7 @@ endif
 .DEFAULT_GOAL := help
 
 # это команды, а не файлы
-.PHONY: help env install check jdk sdk-tools packages ipv6fix build avd recreate emulator run sms sent inbox show_sms clean
+.PHONY: help env install check jdk sdk-tools packages ipv6fix build avd recreate emulator run lang SYS EN RU FR sms sent inbox show_sms clean
 
 help: ## Show help
 	@awk -F':.*## ' '/^[a-z0-9_-]+:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
@@ -249,6 +249,28 @@ run: ## Install and open the app on the emulator [установить и отк
 	@echo '== Open the app'
 	@echo
 	adb -e shell am start -n com.wnormcor.fthangouts/.MainActivity
+	@echo
+
+# язык только этого приложения, язык телефона не меняется (нужен Android 13 или новее)
+# make lang RU: для make слово RU - вторая цель, поэтому ниже есть пустые цели SYS EN RU FR
+LANGS       := SYS EN RU FR
+LANG_CHOICE := $(filter $(LANGS),$(MAKECMDGOALS))
+
+$(LANGS):
+	@:
+
+lang: ## Set the app language [язык приложения]: make lang SYS|EN|RU|FR
+	@echo
+	@echo '== App language: SYS = as the phone [Язык приложения: SYS = как в телефоне]'
+	@echo
+	@case '$(LANG_CHOICE)' in \
+	  SYS) tag= ;; \
+	  EN)  tag=en-US ;; \
+	  RU)  tag=ru-RU ;; \
+	  FR)  tag=fr-FR ;; \
+	  *)   echo 'Usage [Нужно выбрать один язык]: make lang SYS|EN|RU|FR'; exit 1 ;; \
+	esac; \
+	set -x; adb -e shell cmd locale set-app-locales com.wnormcor.fthangouts --locales $$tag
 	@echo
 
 # для sms => можно изменить: make sms NUM=5551234 TEXT="hi"
