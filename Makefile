@@ -53,7 +53,7 @@ endif
 .DEFAULT_GOAL := help
 
 # это команды, а не файлы
-.PHONY: help env install check jdk sdk-tools packages ipv6fix build avd recreate emulator run lang SYS EN RU FR sms sent inbox show_sms clean
+.PHONY: help env install check jdk sdk-tools packages ipv6fix build avd recreate emulator run lang EN RU FR sms sent inbox show_sms clean
 
 help: ## Show help
 	@awk -F':.*## ' '/^[a-z0-9_-]+:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
@@ -251,26 +251,37 @@ run: ## Install and open the app on the emulator [установить и отк
 	adb -e shell am start -n com.wnormcor.fthangouts/.MainActivity
 	@echo
 
-# язык только этого приложения, язык телефона не меняется (нужен Android 13 или новее)
-# make lang RU: для make слово RU - вторая цель, поэтому ниже есть пустые цели SYS EN RU FR
-LANGS       := SYS EN RU FR
+# язык системы, как при смене в настройках телефона; только эмулятор (-e)
+# нужен adb root (наш образ без Google services это позволяет): настройка => перезапуск оболочки Android
+# sleep 3: настройка записывается с задержкой, без паузы она теряется при перезапуске
+# свой язык приложения сбрасываем (уже без root), иначе приложение не будет следовать за системой
+# make lang RU: для make слово RU - вторая цель, поэтому ниже есть пустые цели EN RU FR
+LANGS       := EN RU FR
 LANG_CHOICE := $(filter $(LANGS),$(MAKECMDGOALS))
 
 $(LANGS):
 	@:
 
-lang: ## Set the app language [язык приложения]: make lang SYS|EN|RU|FR
+lang: ## Set the system language [язык системы]: make lang EN|RU|FR
 	@echo
-	@echo '== App language: SYS = as the phone [Язык приложения: SYS = как в телефоне]'
+	@echo '== System language, Android restarts for some seconds [Язык системы, Android перезапустится, подождите]'
 	@echo
 	@case '$(LANG_CHOICE)' in \
-	  SYS) tag= ;; \
-	  EN)  tag=en-US ;; \
-	  RU)  tag=ru-RU ;; \
-	  FR)  tag=fr-FR ;; \
-	  *)   echo 'Usage [Нужно выбрать один язык]: make lang SYS|EN|RU|FR'; exit 1 ;; \
+	  EN) tag=en-US ;; \
+	  RU) tag=ru-RU ;; \
+	  FR) tag=fr-FR ;; \
+	  *)  echo 'Usage [Нужно выбрать один язык]: make lang EN|RU|FR'; exit 1 ;; \
 	esac; \
-	set -x; adb -e shell cmd locale set-app-locales com.wnormcor.fthangouts --locales $$tag
+	adb -e root && adb -e wait-for-device \
+	  && adb -e shell "settings put system system_locales $$tag && setprop persist.sys.locale $$tag && sleep 3 \
+	       && setprop sys.boot_completed 0 && stop && start" \
+	  && adb -e shell 'for i in $$(seq 90); do [ "$$(getprop sys.boot_completed)" = 1 ] && exit 0; sleep 2; done; exit 1'; \
+	status=$$?; \
+	adb -e unroot; adb -e wait-for-device; \
+	adb -e shell cmd locale set-app-locales com.wnormcor.fthangouts --locales > /dev/null 2>&1; \
+	config="$$(adb -e shell am get-config | head -n 1)"; \
+	if [ $$status = 0 ] && [[ $$config == *-$${tag%-*}-r* ]]; then echo "OK: $$tag"; \
+	else echo "ERROR: the language was not changed [Язык не сменился]: $$config"; exit 1; fi
 	@echo
 
 # для sms => можно изменить: make sms NUM=5551234 TEXT="hi"
@@ -279,7 +290,7 @@ TEXT ?= Hello from make
 
 sms:  ## Send a test SMS [отправить тестовую SMS]: make sms NUM=5551234 TEXT="hi"
 	@echo
-	@echo '== Send SMS to the emulator; the app keeps it only if a contact has this number'
+	@echo '== Send SMS to the emulator; an unknown number becomes a new contact in the app'
 	@echo
 	adb -e emu sms send "$(NUM)" "$(TEXT)"
 	@echo
