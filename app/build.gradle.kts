@@ -15,8 +15,8 @@ android {
     defaultConfig {
         // уникальное имя приложения на устройстве
         applicationId = "com.wnormcor.fthangouts"
-        // самый старый Android: 12, первая версия с PhoneNumberUtils.areSamePhoneNumber (см. Db.kt)
-        minSdk = 31
+        // самый старый Android: 10, номера сравниваем сами (см. Db.kt)
+        minSdk = 29
         // версия Android, под поведение которой проверено приложение
         targetSdk = 34
         // номер сборки

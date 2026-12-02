@@ -60,6 +60,8 @@ object Photos {                                                         // од�
     // без фото: первая буква имени или силуэт, если имя начинается не с буквы, цвет зависит от имени
     // вызывается из [33] MainActivity.getView, [45] DetailActivity.onResume, [53] EditActivity.showPhoto
     fun show(view: ImageView, photo: String, name: String) {            // элемент, имя файла и имя контакта
+        // [bonus_3] обрезаем фото по кругу, в стиле это можно задать только с Android 12
+        view.clipToOutline = true
         // [bonus_3] у одного имени цвет круга всегда один и тот же
         view.backgroundTintList = ColorStateList.valueOf(AVATAR_COLORS[Math.floorMod(name.hashCode(), AVATAR_COLORS.size)])
         val f = file(view.context, photo)                               // [35] file: путь к фото

@@ -38,10 +38,9 @@
         <item name="android:textColor">?android:attr/colorAccent</item>
     </style>
 
-    <!-- [bonus_3] круглый аватар: фон задаёт форму, лишнее обрезается -->
+    <!-- [bonus_3] круглый аватар: фон задаёт форму, лишнее обрезаем в [34] Photos.show -->
     <style name="Avatar">
         <item name="android:background">@drawable/circle</item>
-        <item name="android:clipToOutline">true</item>
         <item name="android:scaleType">centerCrop</item>
         <item name="android:contentDescription">@string/photo</item>
     </style>

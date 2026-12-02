@@ -7,9 +7,6 @@ import android.content.ContentValues                                    // на�
 import android.content.Context                                          // доступ к приложению
 import android.database.sqlite.SQLiteDatabase                           // открытая база
 import android.database.sqlite.SQLiteOpenHelper                         // помощник: создаёт и обновляет базу
-import android.telephony.PhoneNumberUtils                               // системное сравнение телефонных номеров
-import android.telephony.TelephonyManager                               // сведения о мобильной сети
-import java.util.Locale                                                 // язык и страна из настроек
 
 // класс с одним экземпляром, файл базы fthangouts.db, версия 3
 class Db private constructor(private val context: Context) :            // снаружи объект получают через [26] get
@@ -111,20 +108,20 @@ class Db private constructor(private val context: Context) :            // сн�
         // отправителем может быть название вроде "Bank24", тогда подходит только точный текст
         // [83] digitsOnly
         if (number.any { it.isLetter() } || number.digitsOnly().isEmpty()) return null
-        // номер без "+" читается по правилам набора страны текущей сети
-        // служба телефонии
-        val telephony = context.getSystemService(TelephonyManager::class.java)
-        // страна сети или настроек
-        val country = telephony.networkCountryIso.ifEmpty { Locale.getDefault().country }
         // [82] samePhone: первый подходящий контакт, записи с буквами пропускаем
-        return contacts.firstOrNull { c -> c.phone.none { it.isLetter() } && samePhone(c.phone, number, country) }
+        return contacts.firstOrNull { c -> c.phone.none { it.isLetter() } && samePhone(c.phone, number) }
     }
 
-    // [82] samePhone: один ли это номер, одинаковые цифры совпадают и при неизвестной стране
+    // [82] samePhone: один ли это номер, совпадают все цифры или последние девять
+    // так 0612345678 и +33612345678 это один номер, а код страны и "+" не мешают
     // вызывается из [81] findByPhone
-    private fun samePhone(a: String, b: String, country: String): Boolean =
-        // системное сравнение
-        a.digitsOnly() == b.digitsOnly() || PhoneNumberUtils.areSamePhoneNumber(a, b, country)
+    private fun samePhone(a: String, b: String): Boolean {
+        val x = a.digitsOnly()                                          // [83] digitsOnly: только цифры первого номера
+        val y = b.digitsOnly()                                          // только цифры второго номера
+        if (x == y) return true                                         // одинаковые цифры, в том числе короткие номера
+        // короткие номера сравниваем только целиком, иначе чужие совпадут по хвосту
+        return x.length >= 9 && y.length >= 9 && x.takeLast(9) == y.takeLast(9)
+    }
 
     // [67] messages: переписка контакта от старых к новым, вызывается из [66] ChatActivity.reload
     // запрос к таблице

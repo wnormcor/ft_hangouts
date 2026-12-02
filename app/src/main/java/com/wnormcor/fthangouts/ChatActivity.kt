@@ -155,7 +155,9 @@ class ChatActivity : BaseActivity() {                                   // по�
     // вызывается из [72] send и [77] confirmResend
     private fun transmit(c: Contact, messageId: Long, text: String) {   // кому, номер записи и текст
         try {                                                           // отправка может бросить ошибку, например при пустом номере
-            val sms = getSystemService(SmsManager::class.java)          // служба отправки SMS
+            // служба отправки SMS, getSystemService для неё есть только с Android 12, поэтому getDefault
+            @Suppress("DEPRECATION")
+            val sms = SmsManager.getDefault()
             val parts = sms.divideMessage(text)                         // длинный текст делим на части
             // [76] SmsSentReceiver.intents: ответы по частям
             val sent = SmsSentReceiver.intents(this, c.id, messageId, parts.size)

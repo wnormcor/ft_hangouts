@@ -144,7 +144,7 @@ RU: общие условия
   app/build.gradle.kts: блока dependencies нет
   gradle.properties: android.useAndroidX=false
   build.gradle.kts: только плагины сборки Android и Kotlin
-  версии: compileSdk 36, minSdk 31 (Android 12), targetSdk 34
+  версии: compileSdk 36, minSdk 29 (Android 10), targetSdk 34
 
 
 ===============================================================================
